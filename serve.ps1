@@ -1,9 +1,9 @@
 # Serves the film page to this computer only, opens it in a separate browser window that uses the fast graphics card,
 # and writes the finished video next to this file. If one way of talking to the card fails, the next one is tried.
-param([int]$Port = 8123, [string]$Browser = '', [int]$Patience = 150)
+param([int]$Port = 8123, [string]$Browser = '', [int]$Patience = 150, [string]$Mode = 'auto3', [string]$Name = 'strat-3d-reel.mp4')
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = [System.IO.Path]::GetFullPath((Join-Path $here 'film'))
-$video = Join-Path $here 'strat-3d-reel.mp4'
+$video = Join-Path $here $Name
 $ways = @('vulkan', 'gl', 'd3d11')
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.json' = 'application/json'; '.jpg' = 'image/jpeg'; '.png' = 'image/png'; '.txt' = 'text/plain' }
 
@@ -19,7 +19,7 @@ function Open-Window {
   $script:try++
   if ($script:try -ge $ways.Count) { Write-Host ''; Write-Host 'None of the three ways worked. Please send the text in this window to Claude.'; return $false }
   $way = $ways[$script:try]; $temp = [System.IO.Path]::GetTempPath(); $folder = Join-Path $temp "tiny-guitarist-$way-$PID"
-  $flags = @("--user-data-dir=`"$folder`"", "--use-angle=$way", '--force_high_performance_gpu', '--disable-domain-blocking-for-3d-apis', '--disable-gpu-watchdog', '--no-first-run', '--no-default-browser-check', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--window-size=1280,960', "--app=http://localhost:$Port/#auto2")
+  $flags = @("--user-data-dir=`"$folder`"", "--use-angle=$way", '--force_high_performance_gpu', '--disable-domain-blocking-for-3d-apis', '--disable-gpu-watchdog', '--no-first-run', '--no-default-browser-check', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--window-size=1280,960', "--app=http://localhost:$Port/#$Mode")
   Write-Host ''; Write-Host "Opening the film page, graphics through $way ..."
   $script:window = Start-Process -FilePath $Browser -ArgumentList $flags -PassThru; $script:last = Get-Date
   return $true
@@ -43,8 +43,8 @@ while ($listener.IsListening) {
       if ($q.Headers['Origin'] -ne "http://localhost:$Port") { $a.StatusCode = 403 }      # only the film page itself may write
       elseif ($path -eq 'save') {
         $out = [System.IO.File]::Create($video); try { $q.InputStream.CopyTo($out) } finally { $out.Close() }
-        $script:done = $true; $b = [System.Text.Encoding]::UTF8.GetBytes('Finished. The video is saved as strat-3d-reel.mp4 in the project folder.'); $a.OutputStream.Write($b, 0, $b.Length)
-        Write-Host ''; Write-Host "Finished: $video"; if ($env:OS -eq 'Windows_NT') { Start-Process explorer.exe "/select,`"$video`"" }
+        $script:done = $true; $b = [System.Text.Encoding]::UTF8.GetBytes("Finished. The video is saved as $Name in the project folder."); $a.OutputStream.Write($b, 0, $b.Length)
+        Write-Host ''; Write-Host "Finished: $video"; if ($env:OS -eq 'Windows_NT') { Start-Process explorer.exe "/select,`"$video`"" }; Write-Host 'You can close both windows now.'
       } else {
         $r = New-Object System.IO.StreamReader($q.InputStream); $text = $r.ReadToEnd(); $script:last = Get-Date
         if ($path -eq 'alive') { Write-Host "`r$text                    " -NoNewline }

@@ -10,7 +10,7 @@ A 50 second vertical 3D film (1080 x 1920, 30 fps): a tiny long-haired guy jumps
 
 `render.bat` opens the film in its own Chrome window on the fastest graphics card, so your normal Chrome is not touched. If one way of talking to the card fails, it closes that window and tries the next one (Vulkan, OpenGL, Direct3D).
 
-Quality can be changed on the page: Fast, High (default) or Highest.
+`render-master.bat` does the same with the least compression (`strat-3d-master.mp4`, about 300 MB), for editing. Quality can also be changed on the page: Fast, High or Highest (used by both starters).
 
 ## What is in here
 

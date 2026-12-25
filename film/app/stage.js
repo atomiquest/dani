@@ -256,7 +256,7 @@ export async function create(ctx){
         #ifdef MARK
         if(uHas<.5||bg<.6||iv>vB||m<.3||vC.a>14.*uLens.w||vC.r<.05)discard;gl_FragColor=vec4(0.);gl_FragDepth=rawD((1.-.6/ap)/uLens.x);
         #endif
-        }`}), mark=m.clone(); mark.uniforms=m.uniforms; mark.defines={MARK:1}; mark.colorWrite=false; m.depthWrite=false;
+        }`}), mark=m.clone(); mark.uniforms=m.uniforms; mark.defines={MARK:1}; mark.blendSrc=THREE.ZeroFactor; mark.blendDst=THREE.OneFactor; mark.blendSrcAlpha=mark.blendDstAlpha=THREE.ZeroFactor; m.depthWrite=false;      /* leaves the colour alone and sets alpha to 0: the renderer knows dust by that */
     const o=new THREE.Mesh(g,m), o2=new THREE.Mesh(g,mark); o.frustumCulled=o2.frustumCulled=false; o.renderOrder=502; o2.renderOrder=9001; o.name=o2.name='stage_dust'; o.onBeforeRender=()=>{m.depthFunc=U.uHas.value?THREE.AlwaysDepth:THREE.LessEqualDepth}; group.add(o,o2) }
 
   /* ------------------------------------------------------------------ music: slow swell from the energy, a small soft tick from the kick */
