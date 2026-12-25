@@ -4,11 +4,11 @@ A 50 second vertical 3D film (1080 x 1920, 30 fps): a tiny long-haired guy jumps
 
 ## Render it on your own graphics card (Windows)
 
-1. Download or clone this repository.
-2. Double-click `render.bat`.
-3. Wait until the page says it is finished. The video is saved as `strat-3d-reel.mp4` next to `render.bat`.
+1. Download this repository (green Code button, Download ZIP) and unpack it, or `git clone` it.
+2. Double-click `render.bat`. If Windows shows a warning, choose More info, Run anyway.
+3. Keep both windows open. After a few minutes the video is saved as `strat-3d-reel.mp4` next to `render.bat`, and its folder opens.
 
-`render.bat` opens the film page in its own Chrome window and asks for the fastest graphics card. The page shows which chip it is using. If it still shows the Intel chip, open Windows Settings, System, Display, Graphics, set Chrome to High performance and start `render.bat` again.
+`render.bat` opens the film in its own Chrome window on the fastest graphics card, so your normal Chrome is not touched. If one way of talking to the card fails, it closes that window and tries the next one (Vulkan, OpenGL, Direct3D).
 
 Quality can be changed on the page: Fast, High (default) or Highest.
 

@@ -17,7 +17,7 @@ main{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);min-height:
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 16px;text-wrap:balance}
 p{margin:0 0 16px;max-width:60ch}
 button{font:700 17px/1 Archivo,system-ui,sans-serif;min-height:52px;padding:0 26px;border:0;border-radius:6px;background:var(--maple);color:#1c0f02;cursor:pointer}
-button:hover{background:#f19c40}button:disabled{background:#2b5a5c;color:#9fbab5;cursor:default}
+button:hover{background:#f19c40}button.quiet{background:#14474b;color:var(--ink)}button.quiet:hover{background:#1c5a5e}button:disabled{background:#2b5a5c;color:#9fbab5;cursor:default}
 button:focus-visible,input:focus-visible+span{outline:3px solid var(--mint);outline-offset:3px}
 fieldset{border:0;margin:0 0 20px;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0 0 8px;color:var(--soft)}
 label{position:relative}label input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -41,7 +41,7 @@ label span{display:block;padding:12px 16px;border-radius:6px;background:#14474b}
       <label><input type="radio" name="q" value="2" id="q2" checked><span>High</span></label>
       <label><input type="radio" name="q" value="3" id="q3"><span>Highest</span></label>
     </fieldset>
-    <button id="go">Start rendering</button> <button id="save" hidden>Save video</button>
+    <button id="go">Start rendering</button> <button id="save" hidden>Save video</button> <button id="check" class="quiet">Check this computer</button>
     <div class="bar"><i id="fill"></i></div>
     <p id="say" role="status">Ready.</p>
     <pre id="log" hidden></pre>
