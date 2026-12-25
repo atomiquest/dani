@@ -2,6 +2,8 @@
 
 A 50 second vertical 3D film (1080 x 1920, 30 fps): a tiny long-haired guy jumps, slides and pulls strings on a worn sunburst guitar, timed to your own recording.
 
+The finished film is in `video/strat-3d-reel.mp4`.
+
 ## Render it on your own graphics card (Windows)
 
 1. Download this repository (green Code button, Download ZIP) and unpack it, or `git clone` it.
