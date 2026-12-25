@@ -1,0 +1,40 @@
+// Draws the film frame by frame on this computer, encodes it as H.264 and writes an MP4 together with the recording.
+const $=id=>document.getElementById(id), say=t=>{$('say').textContent=t}, W=1080, H=1920, FPS=30, N=1494;
+const log=t=>{$('log').hidden=false; $('log').textContent+=String(t).slice(0,1500)+'\n'}; const err=console.error; console.error=(...a)=>{err(...a); log(a.map(x=>x&&x.stack||x).join(' '))};
+addEventListener('error',e=>log(e.message)); addEventListener('unhandledrejection',e=>log(e.reason&&e.reason.stack||e.reason)); addEventListener('securitypolicyviolation',e=>log('blocked: '+e.violatedDirective+' '+e.blockedURI));
+
+// pictures inside the model files are read straight from memory, without a request to a blob: address
+{ const made=new Map(), make=URL.createObjectURL, get=window.fetch; URL.createObjectURL=b=>{const u=make.call(URL,b); made.set(u,b); return u}; const drop=URL.revokeObjectURL; URL.revokeObjectURL=u=>{made.delete(u); drop.call(URL,u)};
+  window.fetch=(u,o)=>{const k=typeof u==='string'?u:u&&u.url, b=made.get(k); return b?Promise.resolve(new Response(b)):get.call(window,u,o)} }
+
+const probe=()=>{const g=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'}); if(!g) return null; const e=g.getExtension('WEBGL_debug_renderer_info'), n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'; const l=g.getExtension('WEBGL_lose_context'); l&&l.loseContext(); return n};
+const chip=probe(), short=chip&&(chip.match(/ANGLE \([^,]+, ([^,(]+(?:\([^)]*\)[^,(]*)*)/)||[0,chip])[1].replace(/\(R\)|\(TM\)/g,'').replace(/Direct3D.*|\(0x.*?\)/g,'').trim();
+$('gpu').textContent=chip?'Graphics chip: '+short+(/intel/i.test(chip)&&/Windows/.test(navigator.userAgent)?'. If this computer also has a faster card, set Chrome to High performance in Windows Settings, System, Display, Graphics, then restart Chrome.':''):'This browser has no WebGL 2, so it cannot draw the film.';
+
+const mc=new MessageChannel(), waits=[]; mc.port1.onmessage=()=>waits.shift()(); const breathe=()=>new Promise(r=>{waits.push(r); mc.port2.postMessage(0)});
+const adts=async()=>{ const b=new Uint8Array(await (await fetch('data/sound.aac')).arrayBuffer()), out=[]; let p=0, cfg=null; const rates=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000];
+  while(p+7<=b.length){ if(b[p]!==255||(b[p+1]&240)!==240) throw new Error('sound file is damaged'); const crc=!(b[p+1]&1), prof=b[p+2]>>6, sr=(b[p+2]>>2)&15, ch=((b[p+2]&1)<<2)|(b[p+3]>>6), len=((b[p+3]&3)<<11)|(b[p+4]<<3)|(b[p+5]>>5); if(!cfg) cfg={rate:rates[sr],ch,asc:new Uint8Array([((prof+1)<<3)|(sr>>1),((sr&1)<<7)|(ch<<3)])}; out.push(b.slice(p+(crc?9:7),p+len)); p+=len } return {cfg,out} };
+
+let film=null, blob=null, busy=false, lost=false; const tag=location.hash.slice(1), test=/^test/.test(tag), auto=/^auto/.test(tag), local=/^(localhost|127\.)/.test(location.hostname);
+async function load(more){ const names={guy:'the little guy',director:'the camera',guitar:'the guitar',strings:'the strings',stage:'the stage',fx:'dust and sparks'};
+  say('Loading the film, about 90 MB'); const {makeFilm}=await import('./film.js'); const f=await makeFilm({W,H,ss:more>1?1:.75,more,step:n=>say('Loading '+(names[n]||n))}); if(f.missing.length) log('missing: '+f.missing.join(', '));
+  const cv=f.C.canvas; $('box').replaceChildren(cv); cv.addEventListener('webglcontextlost',()=>{lost=true; log('The graphics driver reset itself.')}); say('Preparing the graphics chip, this can take a minute'); await breathe(); f.dir&&f.dir.at(0); try{ await f.C.renderer.compileAsync(f.C.scene,f.C.camera) }catch(e){ log(e) } return f }
+
+async function render(){ if(busy) return; busy=true; $('go').disabled=true; $('q').disabled=true; const more=+document.querySelector('input[name=q]:checked').value;
+  try{ if(!film) film=await load(more); {const a=performance.now(); await film.draw(0,{sub:1}); await breathe(); const b=performance.now(); film.C.times.length=0; await film.draw(0); const c=performance.now(); window.FIRST=`first picture ${Math.round(b-a)} ms, second ${Math.round(c-b)} ms, waits ${film.C.times.map(Math.round).join(' ')}`; if(test) log(window.FIRST); if(lost) throw new Error('the graphics driver stopped')} await breathe(); const {Muxer,ArrayBufferTarget}=await import('../lib/mp4-muxer.js'), snd=await adts();
+    const target=new ArrayBufferTarget(), mux=new Muxer({target,video:{codec:'avc',width:W,height:H,frameRate:FPS},audio:{codec:'aac',numberOfChannels:snd.cfg.ch,sampleRate:snd.cfg.rate},fastStart:'in-memory'}); let bad=null;
+    const conf={codec:'avc1.640033',width:W,height:H,framerate:FPS,bitrate:26e6,bitrateMode:'variable',latencyMode:'quality',avc:{format:'avc'}}; for(const hw of ['prefer-software','no-preference'])      /* some Intel video encoders take the whole graphics process down */{ conf.hardwareAcceleration=hw; if((await VideoEncoder.isConfigSupported(conf)).supported) break }
+    const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>{bad=e}}); enc.configure(conf); const t0=performance.now(), last=test?60:N; window.SPEED=[];
+    for(let i=0;i<last;i++){ if(lost) throw new Error('the graphics driver stopped at frame '+i); if(bad) throw bad; const a=performance.now(); await film.draw(i/FPS,{show:i%6===0}); const d=film.C.grab();
+      const v=new VideoFrame(d,{format:'I420',codedWidth:W,codedHeight:H,timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS),colorSpace:{primaries:'bt709',transfer:'bt709',matrix:'bt709',fullRange:false}}); enc.encode(v,{keyFrame:i%60===0}); v.close(); window.SPEED.push(performance.now()-a);
+      while(enc.encodeQueueSize>6) await new Promise(r=>enc.addEventListener('dequeue',r,{once:true}));
+      if(i%3===0||i===last-1){ const s=(performance.now()-t0)/1000, left=s/(i+1)*(last-i-1); $('fill').style.width=(100*(i+1)/last).toFixed(1)+'%'; say(`Frame ${(i+1).toLocaleString('en')} of ${last.toLocaleString('en')}, ${left>90?'about '+Math.round(left/60)+' minutes left':left>5?Math.round(left)+' seconds left':'almost done'} (${(s/(i+1)).toFixed(2)} s per frame)`) }
+      await breathe() }
+    await enc.flush(); if(bad) throw bad; const dt=1024/snd.cfg.rate, n=Math.min(snd.out.length,Math.floor(last/FPS/dt)); for(let k=0;k<n;k++) mux.addAudioChunkRaw(snd.out[k],'key',Math.round(k*dt*1e6),Math.round(dt*1e6),k?undefined:{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:snd.cfg.ch,sampleRate:snd.cfg.rate,description:snd.cfg.asc}});
+    mux.finalize(); blob=new Blob([target.buffer],{type:'video/mp4'}); window.BLOB=blob; const v=$('film'); v.src=URL.createObjectURL(blob); v.hidden=false; $('box').hidden=true; $('save').hidden=false; $('fill').style.width='100%';
+    if(test) log('ms per frame '+window.SPEED.map(Math.round).join(' ')); say(`Finished in ${Math.round((performance.now()-t0)/60000*10)/10} minutes: ${last.toLocaleString('en')} frames, ${(blob.size/1e6).toFixed(0)} MB.`); document.title='Done: tiny guitarist film'; if(local) try{ const r=await fetch('/save',{method:'POST',body:blob}); if(r.ok) say(await r.text()) }catch(e){ log(e) } }
+  catch(e){ log(e&&e.stack||e); log(window.FIRST||''); log('ms per frame '+(window.SPEED||[]).slice(-12).map(Math.round).join(' ')); say('Something went wrong. The details are below.') } $('go').disabled=false; $('q').disabled=false; busy=false; $('go').textContent='Render again' }
+$('go').addEventListener('click',()=>{ if(film&&film.q!==undefined) film=null; render() });
+document.querySelectorAll('input[name=q]').forEach(e=>e.addEventListener('change',()=>{film=null}));
+$('save').addEventListener('click',async()=>{ const d=await (window.claude&&window.claude.use?window.claude.use('downloads'):null); if(!d){ const a=document.createElement('a'); a.href=$('film').src; a.download='strat-3d-reel.mp4'; a.click(); return } try{ await d.save({filename:'strat-3d-reel.mp4',data:blob}); say('Saved as strat-3d-reel.mp4 in your downloads.') }catch(e){ say('The video was not saved: '+(e&&e.message||e)) } });
+if(test||auto){ const k=tag.match(/\d/); if(k) $('q'+k[0]).checked=true; render() }
