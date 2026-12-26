@@ -17,7 +17,7 @@ $script:try = -1; $script:window = $null; $script:last = Get-Date; $script:done 
 function Close-Window { if ($script:window -and -not $script:window.HasExited) { try { $script:window.CloseMainWindow() | Out-Null; if (-not $script:window.WaitForExit(4000)) { $script:window.Kill() } } catch { } } }
 function Open-Window {
   $script:try++
-  if ($script:try -ge $ways.Count) { Write-Host ''; Write-Host 'None of the three ways worked. Please send the text in this window to Claude.'; return $false }
+  if ($script:try -ge $ways.Count) { Write-Host ''; Write-Host 'None of the three ways worked. Please save the message in this window for troubleshooting.'; return $false }
   $way = $ways[$script:try]; $temp = [System.IO.Path]::GetTempPath(); $folder = Join-Path $temp "tiny-guitarist-$way-$PID"
   $flags = @("--user-data-dir=`"$folder`"", "--use-angle=$way", '--force_high_performance_gpu', '--disable-domain-blocking-for-3d-apis', '--disable-gpu-watchdog', '--no-first-run', '--no-default-browser-check', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--window-size=1280,960', "--app=http://localhost:$Port/#$Mode")
   Write-Host ''; Write-Host "Opening the film page, graphics through $way ..."

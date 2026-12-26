@@ -301,14 +301,19 @@ export async function create(ctx) {
   // ---- the recording
   const cv = data.curves, rate = cv.rate || 60, at = (a, t) => { const f = clamp(t * rate, 0, a.length - 1.001), j = f | 0; return a[j] + (a[j + 1] - a[j]) * (f - j) };
   const moves = data.moves || [], sAt = t => { let m = null; for (const q of moves) { if (q.t0 > t) break; m = q } return m ? m.s0 + (m.s1 - m.s0) * clamp((t - m.t0) / Math.max(m.t1 - m.t0, 1e-3), 0, 1) : 2.5 };
-  const onsets = data.onsets.map(([t, s]) => ({t, s: clamp(.10 + .82 * s, 0, 1), d: sAt(t + .02)}));
-  const tau = i => .27 - .022 * i, prox = d => 1 / (1 + (d / 1.05) ** 2);
+  // Both strings in a double stop receive the same impulse at the same time.
+  const onsets = data.onsets.flatMap(([t, s]) => {
+    const n=data.notes?.find(k=>k.t===t), d=n?.s ?? sAt(t+(data.notes?0:.02));
+    const lanes=Number.isInteger(n?.pair) ? [d,n.pair] : [d];
+    return lanes.map(lane=>({t,s:clamp(.10+.82*s,0,1),d:lane}));
+  });
+  const tau = i => .27 - .022 * i, prox = d => data.notes ? (d===0 ? 1 : .022 / (1+d*d)) : 1 / (1 + (d / 1.05) ** 2);
 
   // ---- where the doll touches each string, and when that changed
   const doll = t => ctx.guy && ctx.guy.state ? ctx.guy.state(Math.max(0, t)) : null, held = t => holds(doll(t)), holds = g => {
     const out = [[], [], [], [], [], []]; if (!g) return out;
     const add = (c, haul) => { if (!c || !isFinite(c.x + c.y + c.z)) return; const i = clamp(Math.round(c.s), 0, 5), x = clamp(c.x, .6, XE - .5); out[i].push({x, dy: c.y - (haul ? 0 : STR_R[i]) - stringY(i, x), dz: c.z - stringZ(i, x), w: haul ? 1 : clamp(c.w ?? 1, 0, 1), haul}) };
-    for (const c of g.contacts || []) add(c, false); add(g.haul, true);
+    for (const c of g.contacts || []) add(c, !!c.hand); add(g.haul, true);
     for (const K of out) { K.sort((a, b) => a.x - b.x); for (let k = K.length - 1; k > 0; k--) if (K[k].x - K[k - 1].x < .1) { const a = K[k - 1], b = K[k]; if (b.haul && !a.haul) K[k - 1] = b; else if (a.haul === b.haul) { a.dy = (a.dy + b.dy) / 2; a.dz = (a.dz + b.dz) / 2; a.x = (a.x + b.x) / 2; a.w = Math.max(a.w, b.w) } K.splice(k, 1) } }
     return out;
   };
@@ -337,7 +342,7 @@ export async function create(ctx) {
       const K = now[i], on = K.length > 0, ev = events(i, t, on), r = STR_R[i], last = ev[0], age = last ? t - last.t : 9, hasHaul = K.some(k => k.haul);
       const stops = on ? K.map(k => k.x) : last && age < .25 ? last.xs : [], xl = stops.length ? stops[0] : XE, xr = stops.length ? stops[stops.length - 1] : XE;
       // loudness of this string
-      let side = 1 - .46 * Math.pow(at(cv.bands[Math.min(i, cv.bands.length - 1)], t), .8) * Math.pow(e0, .6);
+      let side = 1 - (data.notes ? .028 : .46) * Math.pow(at(cv.bands[Math.min(i, cv.bands.length - 1)], t), .8) * Math.pow(e0, .6);
       for (let k = onsets.length - 1; k >= 0; k--) { const o = onsets[k], a = t - o.t; if (a > 1.8) break; if (a >= 0) side *= 1 - Math.min(.96, o.s * prox(i - o.d)) * Math.exp(-a / tau(i)) * (1 - Math.exp(-a / .005)) }
       let up = 1; for (const v of ev) { const a = t - v.t; up *= 1 - (v.on ? .45 * Math.exp(-a / .10) : .94 * Math.exp(-a / .16)) * (1 - Math.exp(-a / .008)) }      // his jumps shake it up and down, the pick shakes it sideways
       const A = AMAX[i] * (1 - side * up), jump = (1 - up) / Math.max(1e-6, 2 - up - side), wf = on ? Math.exp(-age / .03) : 1 - Math.exp(-age / .02), ws = on ? 1 - Math.exp(-age / .025) : stops.length ? Math.exp(-age / .03) : 0;

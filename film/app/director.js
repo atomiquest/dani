@@ -1,3 +1,4 @@
+import {closeLens,danceCuts} from './closeup.js';
 // Director of photography. createDirector(ctx) -> {at(t), shots, report(), apply(camera,t)}; at(t) is a pure function of time.
 // Every shot is ONE slow, eased rig move (azimuth, elevation, size, lens, place in the picture) around an aim point that follows the doll.
 // The aim path is solved once, when the film loads: the smoothest path (least squared jerk) that keeps his whole silhouette inside the
@@ -8,8 +9,8 @@
 import * as THREE from 'three';
 import {stringY,stringZ,stringR} from './core.js';
 
-const W=1080, H=1920, ASP=W/H, FPS=30, TALL=3.4, RAD=Math.PI/180;
-const SAFE={l:.035,r:.875,t:.150,b:.770};                       // his silhouette stays in here (the brief: 14..78 % of the height, not in the right-most 11 %)
+const W=1080, H=1920, ASP=W/H, FPS=60, TALL=3.4, RAD=Math.PI/180;
+const SAFE={l:.035,r:.875,t:.150,b:.720};                       // his silhouette stays in here (the brief: 14..78 % of the height, not in the right-most 11 %)
 const {sin,cos,tan,abs,min,max,hypot,exp,log,PI,round,ceil,floor,sqrt,atan,asin}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, mix=(a,b,k)=>a+(b-a)*k, sstep=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 // ease with chosen speeds at both ends (1 = the average speed), so that a shot can cut in and out on movement
@@ -35,7 +36,7 @@ const SHOTS=[
  {n:'closeA',    bars:[1],  az:[-52,-34],  alt:[[-36,-16]],el:[8,6],px:[560,650],fov:[29,29],at:[[.46,.47],[.44,.47]],roll:[2,0],tau:.6,pan:.25,e:[.6,.6],w:[.87,.8],live:1,must:3},
  {n:'closeB',    bars:[1],  az:[52,32],    alt:[[36,16]],el:[10,6],px:[570,680],fov:[29,29],at:[[.44,.47],[.47,.47]],roll:[-2,0],tau:.6,pan:.25,e:[.6,.6],w:[.82,.8],live:1,must:4},
  {n:'macro2',    bars:[1],  az:[-34,-14],  alt:[[34,14]],el:[4,-1],px:[710,790],fov:[33,33],at:[[.45,.47],[.47,.465]],roll:[1.5,0],tau:.6,pan:.2,e:[.6,.5],w:[.57,.8],live:.4,must:2},
- {n:'finale',    bars:[2],  az:[34,80],    alt:[[16,80]],el:[13,20],px:[420,210],fov:[30,38],at:[[.46,.50],[.50,.50]],roll:[0,-4],tau:1.1,pan:.5,e:[.05,.1],ap:[90,24],last:1,hold:[0,.12]},
+ {n:'finale',    bars:[2],  az:[34,80],    alt:[[16,80]],el:[13,20],px:[430,353],fov:[30,38],at:[[.46,.50],[.50,.50]],roll:[0,-4],tau:1.1,pan:.5,e:[.05,.1],ap:[90,24],last:1,hold:[0,.12]},
 ];
 
 /* ------------------------------------------------------------------ the guitar as simple solids (three.js cm) */
@@ -101,11 +102,15 @@ function axes(d,a,b,roll,o=new Float64Array(9)){const cr=cos(roll),sr=sin(roll),
   const rx=-hz,rz=hx,ux=-hx*st,uy=ct,uz=-hz*st; o[0]=rx*cr+ux*sr;o[1]=uy*sr;o[2]=rz*cr+uz*sr; o[3]=ux*cr-rx*sr;o[4]=uy*cr;o[5]=uz*cr-rz*sr; o[6]=hx*ct;o[7]=st;o[8]=hz*ct; return o}
 
 export function createDirector(ctx){
+  // Offset the vertical framing to leave a clear strip for the top tab.
+  // Keep the orbit, focus distance and cut selection unchanged.
+  const inset=ctx.data.notes?316:0;
+  if(inset)ctx.camera?.setViewOffset(1080,1920,0,-inset,1080,1920);
   const data=ctx.data, spare=standIn(data), fine=s=>s&&s.pos&&isFinite(s.pos.x+s.pos.y+s.pos.z)&&(!s.head||isFinite(s.head.x+s.head.y+s.head.z)), real=ctx.guy&&ctx.guy.state?ctx.guy:spare, guy={state(t){let s=null; try{s=real.state(t)}catch(e){} return fine(s)?s:spare.state(t)}}, END=data.duration, SR=60, NS=round(END*SR)+1;
   /* his track, 60 samples a second: feet F, top of the head TP, middle B, chest CH, facing YAW */
   const F=new Float64Array(NS*3),TP=new Float64Array(NS*3),B=new Float64Array(NS*3),CH=new Float64Array(NS*3),YAW=new Float64Array(NS); { const L=[]; const hd=new Float64Array(NS*3);
     for(let i=0;i<NS;i++){const s=guy.state(min(i/SR,END-1e-4)),p=s.pos,h=s.head||{x:p.x,y:p.y+2.92,z:p.z}; F.set([p.x,p.y,p.z],3*i); hd.set([h.x,h.y,h.z],3*i); L.push(hypot(h.x-p.x,h.y-p.y,h.z-p.z)); YAW[i]=s.yaw||0}
-    const Lh=clamp(L.slice().sort((a,b)=>a-b)[floor(NS*.9)],2.2,3.5);
+    const Lh=ctx.aimHeight || data.aimHeight || clamp(L.slice().sort((a,b)=>a-b)[floor(NS*.9)],2.2,3.5);
     for(let i=0;i<NS;i++) for(let c=0;c<3;c++){const l=max(L[i],.6),u=(hd[3*i+c]-F[3*i+c])/l, top=hd[3*i+c]+u*(TALL-Lh); TP[3*i+c]=top; B[3*i+c]=(F[3*i+c]+top)/2; CH[3*i+c]=mix(F[3*i+c],top,.60)} }
   const gauss=(A,s)=>{const o=new Float64Array(A.length),R=ceil(3*s); for(let i=0;i<NS;i++){let w=0; for(let k=-R;k<=R;k++){const j=clamp(i+k,0,NS-1),g=exp(-k*k/(2*s*s)); w+=g; for(let c=0;c<3;c++)o[3*i+c]+=g*A[3*j+c]} for(let c=0;c<3;c++)o[3*i+c]/=w} return o};
   const CHs=gauss(CH,1), samp=(A,t,o)=>{const q=clamp(t*SR,0,NS-1.001),i=floor(q),k=q-i; for(let c=0;c<3;c++) o[c]=A[3*i+c]+(A[3*i+3+c]-A[3*i+c])*k; return o};
@@ -167,7 +172,7 @@ export function createDirector(ctx){
   /* choose the running order: every candidate is really solved on a coarse grid; the price is how hard the camera has to work, plus taste */
   const cv=data.curves||{}, loud=(a,b)=>{const E=cv.drive||cv.energy; if(!E) return 0; const r=cv.rate||60; let v=0,n=0; for(let i=floor(a*r);i<b*r&&i<E.length;i++){v+=E[i];n++} return n?v/n:0}, act=(a,b)=>{let n=0; for(const o of data.onsets||[]) if(o[0]>=a&&o[0]<b) n+=1+.6*min(1.5,o[1]); return n/(b-a)/6+1.2*loud(a,b)}, dens=G.map((_,k)=>act(T0(k),T0(k+1))), srt=dens.slice().sort((a,b)=>a-b), rank=(k,m)=>{let r=0; for(let j=k;j<k+m;j++) r+=srt.indexOf(dens[j])/max(1,nb-1); return r/m*2-1};
   const I=SHOTS.map((d,i)=>i), C=new Map(), key=(i,k,m)=>(i*64+k)*4+m, away=(s,az)=>{const j0=floor(s.t0*SR),j1=min(NS-1,floor(s.t1*SR)); let f=0; for(let j=j0;j<=j1;j+=3) f+=1-cos(mix(az[0],az[1],(j-j0)/(j1-j0))*RAD-YAW[j]); return f*3/(j1-j0+1)};
-  for(const i of I){const d=SHOTS[i]; for(let k=0;k<nb;k++) for(const m of [1,2,3]){ const e=k+m, len=T0(min(e,nb))-T0(k), mid=(T0(k)+T0(min(e,nb)))/2/END; if(e>nb||(d.first?k!==0:k===0)||(d.last?e!==nb:e===nb)||len>7.05||len<2.2) continue;
+  if (!data.shots) for(const i of I){const d=SHOTS[i]; for(let k=0;k<nb;k++) for(const m of [1,2,3]){ const e=k+m, len=T0(min(e,nb))-T0(k), mid=(T0(k)+T0(min(e,nb)))/2/END; if(e>nb||(d.first?k!==0:k===0)||(d.last?e!==nb:e===nb)||len>7.05||len<2.2) continue;
       if((d.first||d.last)?len<3.6:!d.bars.includes(m)) continue; if(d.w&&!d.must&&abs(mid-d.w[0])>.32) continue; let win=null;
       for(const az of [d.az,...(d.alt||[])]){ const s=solveShot(place(d,k,m,az),12,2); let c=(s.speed/1300)**2+(s.acc/5000)**2+(s.viol/25)**2+(s.deep/.55)**2+(d.face??1)*2.2*away(s,s.az); if(ctx.debug) ctx.debug(d.n+(az===d.az?'':az[0]),k,m,s,c); if(!win||c<win.c) win={c,s} }
       if(d.w) win.c+=d.w[1]*6*(mid-d.w[0])**2; if(d.live) win.c-=.35*d.live*rank(k,m); if(m!==d.bars[0]) win.c+=.25; for(const v of secs) if(v>T0(k)+.6&&v<T0(e)-.6) win.c+=d.last?0:4; C.set(key(i,k,m),win) }}
@@ -177,14 +182,42 @@ export function createDirector(ctx){
   const CLOSE=I.reduce((m,i)=>m|(SHOTS[i].px[1]>=600?1<<i:0),0);
   function best(k,set,last,lm,cnt){ if(k===nb) return fin(set,cnt); if(cnt>=13) return BAD; const K=((set*32+last+1)*4+lm)*64+k, mk=memo.get(K); if(mk) return mk; let r=BAD; const from=last>=0?C.get(key(last,k-lm,lm)).s:null;
     for(const i of I){ if(set&(1<<i)||(SHOTS[i].second?cnt!==1:cnt===1&&nb>=14)) continue; for(let m=1;m<=3&&k+m<=nb;m++){const q=C.get(key(i,k,m)); if(!q) continue; const n=best(k+m,set|(1<<i),i,m,cnt+1), c=q.c+(from?turn(from,q.s):0)+(cnt===2&&q.s.d.px[0]<320?4:0)+(!((set|(1<<i))&CLOSE)&&T0(k+m)>END*.33?2:0)+n.c; if(c<r.c) r={c,next:{i,k,m,az:q.s.d.whole?null:q.s.az},n}} } memo.set(K,r); return r}
-  let plan=[]; if(nb>=10){const b0=best(0,0,-1,0,0); plan.cost=b0.c; for(let r=b0;r&&r.next;r=r.n) plan.push(r.next)}
+  let plan=[]; if(!data.shots && nb>=10){const b0=best(0,0,-1,0,0); plan.cost=b0.c; for(let r=b0;r&&r.next;r=r.n) plan.push(r.next)}
   if(!plan.length||plan.reduce((a,p)=>a+p.m,0)<nb){ plan=[]; const per=max(1,round(nb/11)); let k=0,i=0; while(k<nb){const left=nb-k, lastOne=left<=per+1, m=lastOne?left:per; plan.push({i:lastOne?SHOTS.length-1:i%(SHOTS.length-1),k,m}); i++; k+=m} }      // odd data: simply run through the list
 
   /* match the cuts: both sides show him at the same place of the picture */
-  const list=plan.map(p=>place(SHOTS[p.i],p.k,p.m,p.az||undefined)); for(let j=0;j+1<list.length;j++){const a=list[j],b=list[j+1],fa=a.d.whole==='out',fb=b.d.whole==='in'; const m=[0,1].map(c=>fa?a.at[1][c]:fb?b.at[0][c]:mix(a.at[1][c],b.at[0][c],.5)); a.at[1]=m; b.at[0]=m.slice()}
+  // Keep the approved running order while still solving each moving lens
+  // against the new performance. Cut halfway between two video samples.
+  if(data.shots){
+    plan=data.shots.map(({name,frame},k)=>{
+      const i=SHOTS.findIndex(d=>d.n===name);
+      if(i<0||!Number.isInteger(frame)||(k&&frame<=data.shots[k-1].frame))throw Error('Bad shot '+name);
+      return {i,k,m:1,frame};
+    });
+  }
+  const list=plan.map((p,j)=>{
+    if(!data.shots)return place(SHOTS[p.i],p.k,p.m,p.az||undefined);
+    const d=SHOTS[p.i],s=place({...d,whole:null},p.k,1);
+    s.d=d;s.t0=j?(p.frame-.5)/FPS:0;s.t1=j+1<plan.length?(plan[j+1].frame-.5)/FPS:END;
+    s.first=j===0;s.last=j===plan.length-1;
+    if(d.whole){
+      // Start over the body so the six tuners clear the bottom tab.
+      s.d={...d,az:[-79,-43],el:[61,14],roll:[-8,0],ap:[1.5,62],e:[1.12,.35]};
+      s.az=s.d.az.slice();s.el=s.d.el.slice();s.roll=s.d.roll.slice();
+      const w=(ctx.aimHeight && data.rehearsalOpening) || data.opening || wholePose(s,s.t0,false);s.px[0]=w.px*.79;s.at[0]=[w.at[0],w.at[1]-.06];s.roll[0]=w.roll;s.az[0]=w.az;s.el[0]=w.el;s.hold={end:false,q:w.q}}
+    if(s.last)s.hold0=clamp((data.notes.at(-1).t-s.t0)/(s.t1-s.t0)-.055,0,.5);
+    // Keep detail but give high-speed string crossings room in the portrait frame.
+    if(d.n==='hero'){s.el=[5,4];s.az=[69,84];s.px=[465,500]}
+    if(d.n==='closeB'){s.az=[66,52];s.el=[9,7];s.px=[405,400]}
+    if(d.n==='behind')s.az=[-111,-99];
+    if(d.n==='orbit')s.az=[64,108];
+    if(d.n==='high')s.az=[58,82];
+    if(d.n==='macro')s.az=[44,22];
+    return s;
+  }); for(let j=0;j+1<list.length;j++){const a=list[j],b=list[j+1],fa=a.d.whole==='out',fb=b.d.whole==='in'; const m=[0,1].map(c=>fa?a.at[1][c]:fb?b.at[0][c]:mix(a.at[1][c],b.at[0][c],.5)); a.at[1]=m; b.at[0]=m.slice()}
   const place2=(s,t)=>{const p=par(s,t),a=[0,0,0],b=[0,0,0],h=[0,0,0]; knot(s.q,s,t,a); knot(s.qp,s,t,b); const v=dirOf(p.az,p.el),c=b.map((x,k)=>x+v[k]*p.D); c[1]=lift(c); const x=a.map((z,k)=>z-c[k]),l=hypot(...x),A=axes(x.map(z=>z/l),p.a,p.b,p.roll); samp(CH,t,h); const X=h.map((z,k)=>z-c[k]),z=A[6]*X[0]+A[7]*X[1]+A[8]*X[2]; return [.5+.5*(A[0]*X[0]+A[1]*X[1]+A[2]*X[2])/z/p.tx,.5-.5*(A[3]*X[0]+A[4]*X[1]+A[5]*X[2])/z/p.ty]};
   for(let r=0;r<3;r++){ if(r) for(let j=0;j+1<list.length;j++){const a=list[j],b=list[j+1],fa=a.d.whole==='out',fb=b.d.whole==='in',p=place2(a,a.t1-.001),q=place2(b,b.t0+.001); for(const c of [0,1]){const e=p[c]-q[c],lim=c?[.38,.62]:[.30,.66]; if(!fa) a.at[1][c]=clamp(a.at[1][c]-e*(fb?1:.5),...lim); if(!fb) b.at[0][c]=clamp(b.at[0][c]+e*(fa?1:.5),...lim)}} for(const s of list) solveShot(s,15,r<2?2:4) }
-  for(const s of list){ for(let k=0;k<7&&!s.d.whole&&(s.viol>1.5||s.speed>2300||s.acc>12000);k++){s.px=s.px.map(v=>v*.94); solveShot(s)} }          // too wild for this lens: step back a little
+  for(const s of list){ for(let k=0;k<14&&!s.d.whole&&(s.viol>1.5||s.speed>2300||s.acc>12000);k++){s.px=s.px.map(v=>v*.94); solveShot(s)} }          // too wild for this lens: step back a little
 
   /* landings that shake the camera a little */
   const hits=[]; { const c=(data.moves||[]).filter(m=>['hop','leap','flip','spin'].includes(m.type)).map(m=>({t:m.t1,p:clamp(((m.h||1)-.9)/2.6,0,1)*.65+.35*clamp((m.power||0)/1.1,0,1)})), lim=c.map(q=>q.p).sort((a,b)=>b-a)[floor(c.length*.22)]||1; for(const q of c) if(q.p>=lim&&q.p>.3) hits.push(q) }
@@ -192,21 +225,35 @@ export function createDirector(ctx){
   const drift=(t,k)=>.55*sin(t*.83+k*2.1)+.3*sin(t*1.37+k*4.7+1)+.15*sin(t*2.29+k*1.3+2);
 
   const shots=list.map((s,i)=>({i,name:s.d.n,t0:s.t0,t1:s.t1,bar:s.k,bars:s.m,px:s.px.map(round),az:s.az.map(round),el:s.el.map(round)}));
-  const find=t=>{let i=0; while(i+1<list.length&&t>=list[i+1].t0) i++; return i};
+  // The rehearsal uses a state-only stand-in. Change the final edit after
+  // solving all 13 paths so no neighbouring shot or shoe strike shifts.
+  const take=!!(ctx.guy?.update && data.shots);
+  if(take)for(let i=1;i<shots.length;i++){
+    const frame=danceCuts(shots[i].name,plan[i].frame);
+    if(frame!==plan[i].frame){
+      plan[i].frame=frame;
+      shots[i-1].t1=shots[i].t0=(frame-.5)/FPS;
+    }
+  }
+  const find=t=>{let i=0; while(i+1<shots.length&&t>=shots[i+1].t0) i++; return i};
   const q=[0,0,0],qp=[0,0,0],ch=[0,0,0],ax=new Float64Array(9);
+  const detail=closeLens(B,CH,F,NS,take);
   function at(t,ref=t){                                                                              // ref: the frame's own time, if t is one of its motion-blur samples
     const si=find(ref),s=list[si],p=par(s,t),d=s.d,m=p.px/TALL; knot(s.q,s,t,q); knot(s.qp,s,t,qp); const v=dirOf(p.az,p.el),hh=.0024*p.D,c=[0,1,2].map(k=>qp[k]+v[k]*p.D+hh*drift(t,k+si)); c[1]=lift(c)+bump(t)*6/m;
     const x=[q[0]-c[0],q[1]-c[1],q[2]-c[2]],l=hypot(...x); axes(x.map(k=>k/l),p.a+.0016*p.tx*drift(t*1.1,7+si),p.b+.0016*p.ty*drift(t*1.1,9+si)+bump(t)*3/H*2*p.ty,p.roll+.0011*drift(t*.9,5+si),ax); samp(CHs,t,ch);
     // focus: the front of his chest and face, a quarter of a centimetre before the middle of his body
     let foc=(ch[0]-c[0])*ax[6]+(ch[1]-c[1])*ax[7]+(ch[2]-c[2])*ax[8]-.26; if(d.rack){const k=1-sstep(.02,.34,p.u); foc*=mix(1,d.rack,k)}
     const ap=d.ap?mix(d.ap[0],d.ap[1],p.e):clamp(3.4*foc,48,96);
-    return {pos:new THREE.Vector3(...c),target:new THREE.Vector3(c[0]+ax[6]*foc,c[1]+ax[7]*foc,c[2]+ax[8]*foc),roll:p.roll+.0011*drift(t*.9,5+si),fov:p.fov,focus:foc,aperture:ap,maxBlur:d.mb||46,exposure:d.ex||1,bloom:d.bl||.6,vignette:d.vg||.36,shot:si,name:d.n,u:p.u}}
+    // Clear the headstock below the tab during the initial push-in.
+    const extra=inset ? .215*(1-sstep(.47,2.38,t)):0;
+    const lens=extra?2*atan((1+extra)*tan(p.fov*RAD/2))/RAD:p.fov;
+    return detail({pos:new THREE.Vector3(...c),target:new THREE.Vector3(c[0]+ax[6]*foc,c[1]+ax[7]*foc,c[2]+ax[8]*foc),roll:p.roll+.0011*drift(t*.9,5+si),fov:lens,focus:foc,aperture:ap,maxBlur:d.mb||46,exposure:d.ex||1,bloom:d.bl||.6,vignette:d.vg||.36,shot:si,name:d.n,u:p.u},t)}
 
   function report(fps=60){ /* checks the whole film the way a viewer sees it */ const O=[]; let prev=null; for(const [si,s] of list.entries()){ const r={i:si,name:s.d.n,t0:+s.t0.toFixed(3),t1:+s.t1.toFixed(3),viol:+s.viol.toFixed(1),speed:round(s.speed),acc:round(s.acc),px:[1e9,0],x:[1e9,0],y:[1e9,0],feet:[1e9,0],focus:0,minY:1e9,low:0,blocked:0,whole:0,pan:0,v:0,a:0,n:0}; let pv=null,pp=null; const f0=ceil(s.t0*fps-1e-6);
-      for(let i=f0;i/fps<s.t1-1e-6;i++){const t=i/fps,c=at(t),j=min(NS-1,round(t*SR)),ty=tan(c.fov*RAD/2),tx=ty*ASP,p=[c.pos.x,c.pos.y,c.pos.z],fw=c.target.clone().sub(c.pos).normalize(),A=axes2(fw,c.roll); const pr=P=>{const X=P.map((v,k)=>v-p[k]),z=A[6]*X[0]+A[7]*X[1]+A[8]*X[2]; return [W/2+(A[0]*X[0]+A[1]*X[1]+A[2]*X[2])/z/tx*W/2,H/2-(A[3]*X[0]+A[4]*X[1]+A[5]*X[2])/z/ty*H/2,z]};
+      for(let i=f0;i/fps<s.t1-1e-6;i++){const t=i/fps,c=at(t),j=min(NS-1,round(t*SR)),ty=tan(c.fov*RAD/2),tx=ty*ASP,p=[c.pos.x,c.pos.y,c.pos.z],fw=c.target.clone().sub(c.pos).normalize(),A=axes2(fw,c.roll); const pr=P=>{const X=P.map((v,k)=>v-p[k]),z=A[6]*X[0]+A[7]*X[1]+A[8]*X[2]; return [W/2+(A[0]*X[0]+A[1]*X[1]+A[2]*X[2])/z/tx*W/2,H/2+inset-(A[3]*X[0]+A[4]*X[1]+A[5]*X[2])/z/ty*H/2,z]};
         const ft=[0,1,2].map(k=>F[3*j+k]),tp=[0,1,2].map(k=>TP[3*j+k]),hd=ft.map((v,k)=>mix(v,tp[k],.857)),md=ft.map((v,k)=>mix(v,tp[k],.46)),cc=[0,1,2].map(k=>CH[3*j+k]); const a=pr(ft),b=pr(hd),m=pr(md),e=pr(cc),S=H/2/ty; const X0=min(a[0]-.45*S/a[2],b[0]-.55*S/b[2],m[0]-.95*S/m[2]),X1=max(a[0]+.45*S/a[2],b[0]+.55*S/b[2],m[0]+.95*S/m[2]),Y0=min(b[1]-.48*S/b[2],a[1]-.2*S/a[2]),Y1=max(a[1]+.05*S/a[2],b[1]+.48*S/b[2]); const tall=TALL*S/m[2];
         r.n++; r.px=[min(r.px[0],tall),max(r.px[1],tall)]; r.x=[min(r.x[0],X0/W),max(r.x[1],X1/W)]; r.y=[min(r.y[0],Y0/H),max(r.y[1],Y1/H)]; if(!s.d.rack||c.u>.35) r.focus=max(r.focus,abs(e[2]-c.focus-.26)); r.minY=min(r.minY,p[1]); if(p[1]<1.9&&abs(p[2])<spread(p[0])+4&&p[0]>-3&&p[0]<85) r.low++; if(p[1]<.3||(inBody(p[0],p[2])&&p[1]<.6)) r.low++; if([ft.map((v,k)=>k===1?v+.1:v),md,hd].some(P=>hit(p,P))) r.blocked++;
-        let ok=true; for(const P of [...OUT.map(o=>[o[0],0,o[1]]),...HEAD.map(o=>[o[0],0,o[1]])]){const z=pr(P); if(z[2]<1||z[0]<0||z[0]>W||z[1]<0||z[1]>H){ok=false;break}} if(ok) r.whole+=1/fps;
+        let ok=true; for(const P of [...OUT.map(o=>[o[0],0,o[1]]),...HEAD.map(o=>[o[0],0,o[1]])]){const z=pr(P); if(z[2]<1||z[0]<0||z[0]>W||z[1]<(inset?428:0)||z[1]>H){ok=false;break}} if(ok) r.whole+=1/fps;
         const V=pp?p.map((v,k)=>(v-pp[k])*fps):null; if(V){const k=S/m[2]; r.v=max(r.v,hypot(...V)); if(pv) r.a=max(r.a,hypot(...V.map((v,k)=>(v-pv[k])*fps)))} pv=V; pp=p; if(i===f0&&prev) r.cut=[round(e[0]-prev[0]),round(e[1]-prev[1])]; var last=e } prev=last; O.push(r) } return O }
   const axes2=(f,roll)=>{const h=hypot(f.x,f.z)||1e-9,rx=-f.z/h,rz=f.x/h,ux=-rz*f.y,uy=rz*f.x-rx*f.z,uz=rx*f.y,c=cos(roll),s=sin(roll); return [rx*c+ux*s,uy*s,rz*c+uz*s,ux*c-rx*s,uy*c,uz*c-rz*s,f.x,f.y,f.z]};
   // a free view of him at time t, for scouting angles: o={az,el,px,fov,at:[x,y],roll,ap}

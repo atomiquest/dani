@@ -1,0 +1,233 @@
+﻿Attack,Video seconds,Source MP3 seconds,First frame (from 0),Tab string,Fret,Technique,Target pitch as fret for bend,Contact at attack,Contact on first frame,Inside fret at attack,Inside fret on first frame,First frame distance from wire edge (mm),Transcription note,Playing limb,Dance step,Frame check
+1,0.08167,229.11500,5,A,12,Slide in,,Shoe,Shoe,Yes,Yes,3.9,Slide endpoint or start estimated,Shoe,,Passed
+2,0.39867,229.43200,24,D,10,Single note,,Shoe,Shoe,Yes,Yes,3.752,Fingering interpreted from supplied material,Shoe,,Passed
+3,0.68467,229.71800,42,G,10,Double stop,,Shoe,Shoe,Yes,Yes,3.45,Fingering interpreted from supplied material,Shoe,,Passed
+3,0.68467,229.71800,42,B,10,Double stop,,Hand,Hand,Yes,Yes,6.55,Fingering interpreted from supplied material,Both hands,,Passed
+4,1.01167,230.04500,61,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,3.931,Fingering interpreted from supplied material,Shoe,,Passed
+5,1.61467,230.64800,97,A,12,Slide out,,Shoe,Shoe,Yes,Yes,3.007,Slide endpoint or start estimated,Shoe,,Passed
+6,1.71467,230.74800,103,A,10,Single note,,Shoe,Shoe,Yes,Yes,2.25,Fingering interpreted from supplied material,Shoe,,Passed
+7,1.79967,230.83300,108,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+8,1.94767,230.98100,117,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+9,2.10467,231.13800,127,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+10,2.23367,231.26700,135,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+11,2.42067,231.45400,146,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+12,2.54567,231.57900,153,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+13,2.73267,231.76600,164,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+14,2.86300,231.89633,172,Low E,10,Slide out + Vibrato,,Shoe,Shoe,Yes,Yes,2.25,Slide endpoint or start estimated,Shoe,,Passed
+15,3.54600,232.57933,213,Low E,5,Slide in,,Shoe,Shoe,Yes,Yes,4.991,Slide endpoint or start estimated,Shoe,,Passed
+16,3.77100,232.80433,227,Low E,1,Single note,,Shoe,Shoe,Yes,Yes,1.2,Fingering interpreted from supplied material,Shoe,,Passed
+17,3.92900,232.96233,236,Low E,3,Single note,,Shoe,Shoe,Yes,Yes,11.536,Fingering interpreted from supplied material,Shoe,,Passed
+18,4.09600,233.12933,246,Low E,1,Single note,,Shoe,Shoe,Yes,Yes,2.25,Fingering interpreted from supplied material,Shoe,,Passed
+19,4.43500,233.46833,267,A,5,Slide in,,Shoe,Shoe,Yes,Yes,3.9,Slide endpoint or start estimated,Shoe,,Passed
+20,5.05267,234.08600,304,A,12,Slide in,,Shoe,Shoe,Yes,Yes,2.85,Slide endpoint or start estimated,Shoe,,Passed
+21,5.34567,234.37900,321,D,10,Single note,,Shoe,Shoe,Yes,Yes,3.875,Fingering interpreted from supplied material,Shoe,,Passed
+22,5.64067,234.67400,339,G,10,Double stop,,Shoe,Shoe,Yes,Yes,3.45,Fingering interpreted from supplied material,Shoe,,Passed
+22,5.64067,234.67400,339,B,10,Double stop,,Hand,Hand,Yes,Yes,6.55,Fingering interpreted from supplied material,Both hands,,Passed
+23,5.95267,234.98600,358,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,3.821,Fingering interpreted from supplied material,Shoe,,Passed
+24,6.38167,235.41500,383,A,12,Slide in,,Shoe,Shoe,Yes,Yes,3.293,Slide endpoint or start estimated,Shoe,,Passed
+25,6.52167,235.55500,392,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+26,6.77467,235.80800,407,A,12,Single note,,Shoe,Shoe,Yes,Yes,1.817,Fingering interpreted from supplied material,Shoe,,Passed
+27,6.87067,235.90400,413,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+28,7.07867,236.11200,425,A,12,Single note,,Shoe,Shoe,Yes,Yes,1.817,Fingering interpreted from supplied material,Shoe,,Passed
+29,7.18067,236.21400,431,D,10,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+30,7.47267,236.50600,449,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,2.85,Fingering interpreted from supplied material,Shoe,,Passed
+31,8.32467,237.35800,500,G,14,Slide in,,Shoe,Shoe,Yes,Yes,2.406,G string slide target from reference. Pitch falls short in mix,Shoe,,Passed
+32,8.39567,237.42900,504,B,13,Single note,,Shoe,Shoe,Yes,Yes,2.1,Fingering interpreted from supplied material,Shoe,,Passed
+33,8.68567,237.71900,522,B,15,Vibrato,,Shoe,Shoe,Yes,Yes,2.85,Fingering interpreted from supplied material,Shoe,,Passed
+34,9.35200,238.38533,562,Low E,15,Double stop + Slide out,,Shoe,Shoe,Yes,Yes,3.45,Pair from reference. Slide onset obscured in mix,Shoe,,Passed
+34,9.35200,238.38533,562,A,15,Double stop + Slide out,,Hand,Hand,Yes,Yes,6.55,Pair from reference. Slide onset obscured in mix,Both hands,,Passed
+35,9.98067,239.01400,599,A,12,Slide in,,Shoe,Shoe,Yes,Yes,2.85,Slide endpoint or start estimated,Shoe,,Passed
+36,10.26867,239.30200,617,D,10,Single note,,Shoe,Shoe,Yes,Yes,3.797,Fingering interpreted from supplied material,Shoe,,Passed
+37,10.55367,239.58700,634,G,10,Double stop,,Shoe,Shoe,Yes,Yes,3.45,Fingering interpreted from supplied material,Shoe,,Passed
+37,10.55367,239.58700,634,B,10,Double stop,,Hand,Hand,Yes,Yes,6.55,Fingering interpreted from supplied material,Both hands,,Passed
+38,10.89067,239.92400,654,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,7.736,Fingering interpreted from supplied material,Shoe,,Passed
+39,11.49267,240.52600,690,A,12,Slide out,,Shoe,Shoe,Yes,Yes,3.007,Slide endpoint or start estimated,Shoe,,Passed
+40,11.59267,240.62600,696,A,10,Single note,,Shoe,Shoe,Yes,Yes,2.25,Fingering interpreted from supplied material,Shoe,,Passed
+41,11.69667,240.73000,702,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+42,11.86167,240.89500,712,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+43,11.98067,241.01400,719,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+44,12.12967,241.16300,728,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+45,12.30967,241.34300,739,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Follows repeated phrase in reference,Shoe,,Passed
+46,12.42167,241.45500,746,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+47,12.60867,241.64200,757,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+48,12.72700,241.76033,764,Low E,10,Slide out + Vibrato,,Shoe,Shoe,Yes,Yes,2.25,Slide endpoint or start estimated,Shoe,,Passed
+49,13.45500,242.48833,808,Low E,5,Slide in,,Shoe,Shoe,Yes,Yes,6.649,Slide endpoint or start estimated,Shoe,,Passed
+50,13.64200,242.67533,819,Low E,1,Single note,,Shoe,Shoe,Yes,Yes,2.25,Fingering interpreted from supplied material,Shoe,,Passed
+51,13.76300,242.79633,826,Low E,3,Single note,,Shoe,Shoe,Yes,Yes,12.278,Fingering interpreted from supplied material,Shoe,,Passed
+52,13.93100,242.96433,836,Low E,1,Single note,,Shoe,Shoe,Yes,Yes,2.25,Fingering interpreted from supplied material,Shoe,,Passed
+53,14.35100,243.38433,862,A,5,Slide in,,Shoe,Shoe,Yes,Yes,3.9,Slide endpoint or start estimated,Shoe,,Passed
+54,14.95367,243.98700,898,A,12,Slide in,,Shoe,Shoe,Yes,Yes,3.897,Slide endpoint or start estimated,Shoe,,Passed
+55,15.17967,244.21300,911,D,10,Single note,,Shoe,Shoe,Yes,Yes,2.743,Fingering interpreted from supplied material,Shoe,,Passed
+56,15.46067,244.49400,928,G,10,Double stop,,Shoe,Shoe,Yes,Yes,3.45,Fingering interpreted from supplied material,Shoe,,Passed
+56,15.46067,244.49400,928,B,10,Double stop,,Hand,Hand,Yes,Yes,6.55,Fingering interpreted from supplied material,Both hands,,Passed
+57,15.80167,244.83500,949,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,3.577,Fingering interpreted from supplied material,Shoe,,Passed
+58,16.22167,245.25500,974,A,12,Slide in,,Shoe,Shoe,Yes,Yes,2.542,Slide endpoint or start estimated,Shoe,,Passed
+59,16.36167,245.39500,982,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+60,16.57667,245.61000,995,A,12,Single note,,Shoe,Shoe,Yes,Yes,1.817,Fingering interpreted from supplied material,Shoe,,Passed
+61,16.68667,245.72000,1002,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+62,16.91267,245.94600,1015,A,12,Single note,,Shoe,Shoe,Yes,Yes,1.817,Fingering interpreted from supplied material,Shoe,,Passed
+63,17.02367,246.05700,1022,D,10,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+64,17.31967,246.35300,1040,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,2.85,Fingering interpreted from supplied material,Shoe,,Passed
+65,18.14567,247.17900,1089,G,14,Slide in,,Shoe,Shoe,Yes,Yes,2.406,Slide endpoint or start estimated,Shoe,,Passed
+66,18.23167,247.26500,1094,B,13,Single note,,Shoe,Shoe,Yes,Yes,2.1,Fingering interpreted from supplied material,Shoe,,Passed
+67,18.53067,247.56400,1112,B,15,Vibrato,,Shoe,Shoe,Yes,Yes,2.85,Fingering interpreted from supplied material,Shoe,,Passed
+68,19.38200,248.41533,1163,G,14,Slide in,,Shoe,Shoe,Yes,Yes,3.752,Slide endpoint or start estimated,Shoe,,Passed
+69,19.47267,248.50600,1169,B,13,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+70,19.63967,248.67300,1179,G,14,Single note,,Shoe,Shoe,Yes,Yes,3.924,Fingering interpreted from supplied material,Shoe,,Passed
+71,19.77767,248.81100,1187,B,15,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Right hand,,Passed
+72,19.93667,248.97000,1197,B,13,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+73,20.09267,249.12600,1206,G,14,Single note,,Shoe,Shoe,Yes,Yes,3.924,Fingering interpreted from supplied material,Shoe,,Passed
+74,20.24067,249.27400,1215,B,15,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Right hand,,Passed
+75,20.37267,249.40600,1223,B,13,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+76,20.54767,249.58100,1233,G,14,Single note,,Shoe,Shoe,Yes,Yes,3.924,Fingering interpreted from supplied material,Shoe,,Passed
+77,20.69667,249.73000,1242,B,15,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Right hand,,Passed
+78,20.83467,249.86800,1251,B,13,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+79,20.96267,249.99600,1258,G,14,Single note,,Shoe,Shoe,Yes,Yes,3.924,Fingering interpreted from supplied material,Shoe,,Passed
+80,21.11467,250.14800,1267,B,15,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Right hand,,Passed
+81,21.25367,250.28700,1276,B,13,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+82,21.43167,250.46500,1286,G,14,Single note,,Shoe,Shoe,Yes,Yes,3.924,Fingering interpreted from supplied material,Shoe,,Passed
+83,21.54967,250.58300,1293,B,15,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Right hand,,Passed
+84,21.70867,250.74200,1303,B,13,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+85,21.85467,250.88800,1312,G,14,Single note,,Shoe,Shoe,Yes,Yes,3.924,Fingering interpreted from supplied material,Shoe,,Passed
+86,22.23367,251.26700,1335,A,12,Slide in,,Shoe,Shoe,Yes,Yes,2.85,Slide endpoint or start estimated,Shoe,,Passed
+87,22.51867,251.55200,1352,D,10,Single note,,Shoe,Shoe,Yes,Yes,3.752,Fingering interpreted from supplied material,Shoe,,Passed
+88,22.80867,251.84200,1369,G,10,Double stop,,Shoe,Shoe,Yes,Yes,3.45,Fingering interpreted from supplied material,Shoe,,Passed
+88,22.80867,251.84200,1369,B,10,Double stop,,Hand,Hand,Yes,Yes,6.55,Fingering interpreted from supplied material,Both hands,,Passed
+89,23.15067,252.18400,1390,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,3.869,Fingering interpreted from supplied material,Shoe,,Passed
+90,23.56967,252.60300,1415,A,12,Slide in,,Shoe,Shoe,Yes,Yes,2.672,Slide endpoint or start estimated,Shoe,,Passed
+91,23.72267,252.75600,1424,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+92,23.92167,252.95500,1436,A,12,Single note,,Shoe,Shoe,Yes,Yes,1.817,Fingering interpreted from supplied material,Shoe,,Passed
+93,24.04867,253.08200,1443,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+94,24.27667,253.31000,1457,A,12,Single note,,Shoe,Shoe,Yes,Yes,1.817,Fingering interpreted from supplied material,Shoe,,Passed
+95,24.36467,253.39800,1462,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+96,24.67667,253.71000,1481,A,10,Slide in,,Shoe,Shoe,Yes,Yes,2.25,Slide endpoint or start estimated,Shoe,,Passed
+97,24.87167,253.90500,1493,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,2.1,Fingering interpreted from supplied material,Shoe,,Passed
+98,25.02067,254.05400,1502,Low E,10,Single note,,Shoe,Shoe,Yes,Yes,2.25,Fingering interpreted from supplied material,Shoe,,Passed
+99,25.28967,254.32300,1518,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,2.85,Fingering interpreted from supplied material,Shoe,,Passed
+100,25.66200,254.69533,1540,A,12,Slide in,,Shoe,Shoe,Yes,Yes,5.43,Slide endpoint or start estimated,Shoe,,Passed
+101,25.87467,254.90800,1553,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+102,26.18367,255.21700,1572,A,10,Slide in,,Shoe,Shoe,Yes,Yes,2.25,Slide endpoint or start estimated,Shoe,,Passed
+103,26.37467,255.40800,1583,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,2.1,Fingering interpreted from supplied material,Shoe,,Passed
+104,26.52467,255.55800,1592,Low E,10,Slide out + Vibrato,,Shoe,Shoe,Yes,Yes,2.25,Slide endpoint or start estimated,Shoe,,Passed
+105,27.20067,256.23400,1633,A,12,Slide in,,Shoe,Shoe,Yes,Yes,2.85,Slide endpoint or start estimated,Shoe,,Passed
+106,27.47667,256.51000,1649,D,10,Single note,,Shoe,Shoe,Yes,Yes,3.847,Fingering interpreted from supplied material,Shoe,,Passed
+107,27.73867,256.77200,1665,G,10,Double stop,,Shoe,Shoe,Yes,Yes,3.45,Fingering interpreted from supplied material,Shoe,,Passed
+107,27.73867,256.77200,1665,B,10,Double stop,,Hand,Hand,Yes,Yes,6.55,Fingering interpreted from supplied material,Both hands,,Passed
+108,28.03567,257.06900,1683,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,3.616,Fingering interpreted from supplied material,Shoe,,Passed
+109,28.52267,257.55600,1712,A,12,Slide in,,Shoe,Shoe,Yes,Yes,2.646,Follows repeated phrase in reference,Shoe,,Passed
+110,28.67067,257.70400,1721,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+111,28.84167,257.87500,1731,A,12,Single note,,Shoe,Shoe,Yes,Yes,1.817,Fingering interpreted from supplied material,Shoe,,Passed
+112,28.99667,258.03000,1740,D,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+113,29.18967,258.22300,1752,A,12,Single note,,Shoe,Shoe,Yes,Yes,1.817,Follows repeated phrase in reference,Shoe,,Passed
+114,29.27967,258.31300,1757,D,10,Single note,,Hand,Hand,Yes,Yes,4.9,Fingering interpreted from supplied material,Left hand,,Passed
+115,29.57867,258.61200,1775,D,12,Bend and release,14,Shoe,Shoe,Yes,Yes,2.85,Fingering interpreted from supplied material,Shoe,,Passed
+116,30.42700,259.46033,1826,G,14,Slide in,,Shoe,Shoe,Yes,Yes,2.406,G string slide target from reference. Pitch falls short in mix,Shoe,,Passed
+117,30.51067,259.54400,1831,B,13,Single note,,Shoe,Shoe,Yes,Yes,2.023,Fingering interpreted from supplied material,Shoe,,Passed
+118,30.80867,259.84200,1849,B,15,Bend and release,17,Hands,Hands,Yes,Yes,4.9,Fingering interpreted from supplied material,Both hands,,Passed
+119,31.48600,260.51933,1890,Low E,15,Double stop + Slide out,,Shoe,Shoe,Yes,Yes,3.45,Slide endpoint or start estimated,Shoe,,Passed
+119,31.48600,260.51933,1890,A,15,Double stop + Slide out,,Hand,Hand,Yes,Yes,6.55,Slide endpoint or start estimated,Both hands,,Passed
+120,32.16367,261.19700,1930,A,12,Slide in,,Shoe,Shoe,Yes,Yes,2.85,Slide endpoint or start estimated,Shoe,,Passed
+121,32.30167,261.33500,1939,D,12,Slide out,,Shoe,Shoe,Yes,Yes,3.007,Slide endpoint or start estimated,Shoe,,Passed
+122,32.39367,261.42700,1944,D,10,Single note,,Shoe,Shoe,Yes,Yes,2.25,Fingering interpreted from supplied material,Shoe,,Passed
+123,32.72000,261.75333,1964,G,10,Double stop,,Shoe,Shoe,Yes,Yes,3.45,Fingering interpreted from supplied material,Shoe,,Passed
+123,32.72000,261.75333,1964,B,10,Double stop,,Hand,Hand,Yes,Yes,6.55,Fingering interpreted from supplied material,Both hands,,Passed
+124,33.01367,262.04700,1981,D,12,Vibrato,,Shoe,Shoe,Yes,Yes,3.859,Fingering interpreted from supplied material,Shoe,,Passed
+125,33.60267,262.63600,2017,A,12,Slide out,,Shoe,Shoe,Yes,Yes,3.007,Slide endpoint or start estimated,Shoe,,Passed
+126,33.68267,262.71600,2021,A,10,Single note,,Shoe,Shoe,Yes,Yes,2.25,Fingering interpreted from supplied material,Shoe,,Passed
+127,33.79467,262.82800,2028,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+128,33.97167,263.00500,2039,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+129,34.11967,263.15300,2048,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+130,34.28067,263.31400,2057,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+131,34.43800,263.47133,2067,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+132,34.58500,263.61833,2076,A,10,Single note,,Hand,Hand,Yes,Yes,1.341,Fingering interpreted from supplied material,Left hand,,Passed
+133,34.75200,263.78533,2086,Low E,13,Single note,,Shoe,Shoe,Yes,Yes,1.65,Fingering interpreted from supplied material,Shoe,,Passed
+134,34.90300,263.93633,2095,Low E,10,Slide out + Vibrato,,Shoe,Shoe,Yes,Yes,2.25,Slide endpoint or start estimated,Shoe,,Passed
+135,35.57000,264.60333,2135,Low E,5,Slide in,,Shoe,Shoe,Yes,Yes,2.85,Slide endpoint or start estimated,Shoe,,Passed
+136,35.82800,264.86133,2150,Low E,1,Single note,,Shoe,Shoe,Yes,Yes,1.2,Fingering interpreted from supplied material,Shoe,,Passed
+137,35.94000,264.97333,2157,Low E,3,Single note,,Shoe,Shoe,Yes,Yes,12.191,Fingering interpreted from supplied material,Shoe,,Passed
+138,36.11000,265.14333,2167,Low E,1,Single note,,Shoe,Shoe,Yes,Yes,7.55,Fingering interpreted from supplied material,Shoe,,Passed
+139,36.44600,265.47933,2187,A,5,Slide in,,Shoe,Shoe,Yes,Yes,3.9,Slide endpoint or start estimated,Shoe,,Passed
+140,37.08167,266.11500,2225,G,12,Slide in + Bend,14,Shoe,Shoe,Yes,Yes,2.85,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+141,37.34567,266.37900,2241,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+142,37.43967,266.47300,2247,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+143,37.55467,266.58800,2254,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+144,37.69967,266.73300,2262,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+145,37.82767,266.86100,2270,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+146,37.91067,266.94400,2275,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+147,38.04067,267.07400,2283,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+148,38.16367,267.19700,2290,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+149,38.29367,267.32700,2298,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+150,38.39867,267.43200,2304,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+151,38.51667,267.55000,2312,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+152,38.61267,267.64600,2317,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+153,38.80567,267.83900,2329,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+154,38.89867,267.93200,2334,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+155,38.96767,268.00100,2339,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+156,39.06267,268.09600,2344,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+157,39.27667,268.31000,2357,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+158,39.35667,268.39000,2362,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+159,39.44367,268.47700,2367,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+160,39.54167,268.57500,2373,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+161,39.71467,268.74800,2383,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+162,39.86167,268.89500,2392,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+163,39.96567,268.99900,2398,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+164,40.06067,269.09400,2404,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+165,40.17867,269.21200,2411,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+166,40.32767,269.36100,2420,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+167,40.41167,269.44500,2425,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+168,40.50367,269.53700,2431,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+169,40.65367,269.68700,2440,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+170,40.73267,269.76600,2444,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+171,40.86867,269.90200,2453,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+172,40.98367,270.01700,2460,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+173,41.13067,270.16400,2468,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+174,41.20667,270.24000,2473,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Bend timing from recording. Fast fingering from reference,Right hand,,Passed
+175,41.30367,270.33700,2479,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Bend timing from recording. Fast fingering from reference,Left hand,,Passed
+176,41.37067,270.40400,2483,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Bend timing from recording. Fast fingering from reference,Shoe,,Passed
+177,41.56267,270.59600,2494,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Recording differs from written run,Left hand,,Passed
+178,41.68967,270.72300,2502,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Recording differs from written run,Right hand,,Passed
+179,41.82767,270.86100,2510,High E,10,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Recording differs from written run,Right foot,1,Passed
+180,41.90667,270.94000,2515,High E,13,Tap dance,,Shoe,Shoe,Yes,Yes,6.55,Fingering interpreted from supplied material,Left foot,2,Passed
+181,42.00267,271.03600,2521,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,3,Passed
+182,42.10767,271.14100,2527,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,4,Passed
+183,42.24767,271.28100,2535,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,5,Passed
+184,42.35867,271.39200,2542,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,6,Passed
+185,42.51467,271.54800,2551,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,7,Passed
+186,42.63767,271.67100,2559,High E,13,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,8,Passed
+187,42.70900,271.74233,2563,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,9,Passed
+188,42.79000,271.82333,2568,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,10,Passed
+189,42.88800,271.92133,2574,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,11,Passed
+190,42.97800,272.01133,2579,High E,13,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,12,Passed
+191,43.03100,272.06433,2582,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,13,Passed
+192,43.12900,272.16233,2588,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,14,Passed
+193,43.22200,272.25533,2594,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,15,Passed
+194,43.33800,272.37133,2601,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,16,Passed
+195,43.44500,272.47833,2607,High E,13,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,17,Passed
+196,43.50500,272.53833,2611,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,18,Passed
+197,43.60700,272.64033,2617,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,19,Passed
+198,43.69700,272.73033,2622,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,20,Passed
+199,43.83900,272.87233,2631,High E,13,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,21,Passed
+200,43.90700,272.94033,2635,High E,15,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,22,Passed
+201,44.01200,273.04533,2641,High E,13,Tap dance,,Shoe,Shoe,Yes,Yes,6.55,Repeated attacks estimated from mix,Right foot,23,Passed
+202,44.07800,273.11133,2645,High E,10,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Left foot,24,Passed
+203,44.22867,273.26200,2654,B,13,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Repeated attacks estimated from mix,Right foot,25,Passed
+204,44.33567,273.36900,2661,High E,10,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Fingering interpreted from supplied material,Left foot,26,Passed
+205,44.40367,273.43700,2665,High E,13,Tap dance,,Shoe,Shoe,Yes,Yes,4.9,Fingering interpreted from supplied material,Right foot,27,Passed
+206,44.55067,273.58400,2674,High E,10,Tap dance,,Shoe,Shoe,Yes,Yes,4.986,Fingering interpreted from supplied material,Left foot,28,Passed
+207,44.70867,273.74200,2683,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Fingering interpreted from supplied material,Right hand,,Passed
+208,44.81100,273.84433,2689,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Fast figure estimated from reference and mix,Left hand,,Passed
+209,44.89100,273.92433,2694,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Fast figure estimated from reference and mix,Shoe,,Passed
+210,44.97800,274.01133,2699,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Fast figure estimated from reference and mix,Left hand,,Passed
+211,45.04600,274.07933,2703,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Fast figure estimated from reference and mix,Right hand,,Passed
+212,45.12400,274.15733,2708,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Fast figure estimated from reference and mix,Left hand,,Passed
+213,45.22900,274.26233,2714,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Fast figure estimated from reference and mix,Shoe,,Passed
+214,45.42100,274.45433,2726,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Fast figure estimated from reference and mix,Left hand,,Passed
+215,45.50600,274.53933,2731,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Fast figure estimated from reference and mix,Right hand,,Passed
+216,45.60500,274.63833,2737,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Fast figure estimated from reference and mix,Left hand,,Passed
+217,45.71200,274.74533,2743,G,12,Bend,14,Shoe,Shoe,Yes,Yes,1.05,Fast figure estimated from reference and mix,Shoe,,Passed
+218,45.87300,274.90633,2753,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Fast figure estimated from reference and mix,Left hand,,Passed
+219,45.95900,274.99233,2758,B,13,Single note,,Hand,Hand,Yes,Yes,1.1,Fast figure estimated from reference and mix,Right hand,,Passed
+220,46.12400,275.15733,2768,B,10,Single note,,Hand,Hand,Yes,Yes,1.021,Fast figure estimated from reference and mix,Left hand,,Passed
+221,46.28067,275.31400,2777,G,12,Bend and release,14,Hands,Hands,Yes,Yes,4.9,Fingering interpreted from supplied material,Both hands,,Passed
+222,46.91667,275.95000,2816,G,10,Single note,,Shoe,Shoe,Yes,Yes,2.188,Fingering interpreted from supplied material,Shoe,,Passed
+223,47.02867,276.06200,2822,D,12,Final sustain,,Shoe,Shoe,Yes,Yes,2.507,Fingering interpreted from supplied material,Shoe,,Passed

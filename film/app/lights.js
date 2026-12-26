@@ -2,12 +2,12 @@
 //  key  : one big softbox on the camera side, a little towards the headstock, and the only light with a shadow map. jitter() puts it on another part of
 //         its softbox for every sub-frame; the shader filters each of those shadows by the distance of whatever casts it (sharp at the soles, soft at the head).
 //         The lamp itself never moves with the doll: only the window of the shadow map follows him, in whole texels, so nothing crawls.
-//  rim  : amber, low, at the headstock end; kick: its cool answer from the body end. Both are flagged off the table, so they only touch the doll, and both
-//         are true rims: when the camera comes round to their side they fade into a weak neutral fill instead of painting his face orange or blue.
-//  fill : a breath of cool sky and warm bounce. The rest of the fill, all reflections and the catch light come from assets/env/studio.hdr.
+//  rim  : gold from the drum riser. The opposite wing adds an amber edge.
+//         The two lamps stay fixed in world space. They soften as the camera passes them.
+//  fill : warm overhead light and a red floor reflection. The rest comes from assets/env/studio.hdr.
 //         The sparkle in his eyes is a small light that rides on the camera.
 //  The doll also blocks the overhead softbox and mirrors dimly in lacquer, plastic and wood: four capsules read from his bones (no doll, no cost).
-const ENV=.50, KEY=4.4, RIM=7.4, KICK=3.2, FILL=.16;                                // environment; irradiance of key, rim, cool kicker and fill on a surface that faces them
+const ENV=.50, KEY=4.4, RIM=8.2, KICK=6.9, FILL=.21;
 const AZ=48, EL=45, DIST=150, BOX=15, SUB=13, NEAR=70, FAR=260, POOL=.62;           // key: degrees from the treble side / above the table, cm, sample ring and blur of one sample, shadow depth range, cone
 const HOME=[40,1.4,0], AIM=[17,1.4,0], SOFT=[-.106,.788,-.606], CAPS=4;                             // where the key stands around, where its cone is centred (towards the body, so the far end is not underlit); direction of the overhead softbox in studio.hdr
 // sub-frame positions on the softbox: any 4, 5, 7 or 8 of them balance around its middle, so frames with different counts are lit alike
@@ -20,9 +20,10 @@ export function makeLights({THREE,scene,renderer}){
   const target=new THREE.Object3D(); target.position.set(...AIM); g.add(target);
   const D=dirOf(AZ,EL), U=V(0,1,0).cross(D).normalize(), W=D.clone().cross(U);
   const key=new THREE.SpotLight(new THREE.Color(1,.87,.71),KEY*DIST*DIST,0,POOL,1,2); key.name='key'; key.target=target; key.castShadow=true; g.add(key);
-  const rim=new THREE.DirectionalLight(new THREE.Color(1,.50,.19),RIM); rim.name='rim'; rim.position.copy(dirOf(114,20)).multiplyScalar(100); g.add(rim);
-  const kick=new THREE.DirectionalLight(new THREE.Color(.40,.68,1),KICK); kick.name='kick'; kick.position.copy(dirOf(-128,30)).multiplyScalar(100); g.add(kick);      // rim and kick must stay the first two directional lights: the shader flags them off the table
-  const fill=new THREE.HemisphereLight(new THREE.Color(.50,.70,1),new THREE.Color(.62,.42,.28),FILL); fill.name='fill'; g.add(fill);
+  // Keep the first two directional slots in order for the strings shader.
+  const rim=new THREE.DirectionalLight(new THREE.Color(1,.46,.115),RIM); rim.name='rim'; rim.position.copy(dirOf(122.5,19.3)).multiplyScalar(100); g.add(rim);
+  const kick=new THREE.DirectionalLight(new THREE.Color(1,.325,.098),KICK); kick.name='kick'; kick.position.copy(dirOf(-121.7,22.7)).multiplyScalar(100); g.add(kick);
+  const fill=new THREE.HemisphereLight(new THREE.Color(.78,.67,.59),new THREE.Color(1,.11,.17),FILL); fill.name='fill'; g.add(fill);
 
   const sh=key.shadow, cam=sh.camera, at=V(...HOME), home=V(...HOME), v=V(), q=V(); let half=.1, uvT=5; sh.mapSize.set(2048,2048); sh.normalBias=.008; sh.bias=-.00014; sh.intensity=1; cam.near=NEAR; cam.far=FAR;
   sh.updateMatrices=()=>{                                                           // fixed gaze, sliding window
@@ -67,10 +68,10 @@ function install(THREE,caps){
   // contact-hardening soft shadow of the key. c.w = distance from the lamp in cm; shadowRadius packs 32 * sub-frame + uv per unit tangent.
   // First walk up the cone towards the lamp to find how high the caster is, then filter with the width that height gives. keyAO: things that shade the key from close by also hide the room.
   swap('shadowmap_pars_fragment',/float getShadow\( sampler2DShadow [\s\S]*?(?=\n\t#elif defined\( SHADOWMAP_TYPE_VSM \))/,`float keyLit( sampler2DShadow m, vec2 uv, float z ) { return textureLod( m, vec3( uv, ${F(FAR/(FAR-NEAR))} - ${F(NEAR*FAR/(FAR-NEAR))} / z ), 0.0 ); }
-		float getShadow( sampler2DShadow m, vec2 size, float intensity, float bias, float packed, vec4 c ) {
+		float getShadow( sampler2DShadow m, vec2 size, float intensity, float bias, float filmRadiusPacked, vec4 c ) {
 			float zr = c.w; vec2 uv = c.xy / zr, ux = dFdx( uv ), uy = dFdy( uv ), e = abs( uv * 2.0 - 1.0 ); float zx = dFdx( zr ), zy = dFdy( zr ), fade = 1.0 - smoothstep( 0.80, 0.97, max( e.x, e.y ) );
 			if ( fade <= 0.0 || keyNdl <= 0.0 || zr < ${F(NEAR)} ) return 1.0;
-			float sub = floor( packed / 32.0 ), k = ( packed - 32.0 * sub ) / zr, det = ux.x * uy.y - ux.y * uy.x;
+			float sub = floor( filmRadiusPacked / 32.0 ), k = ( filmRadiusPacked - 32.0 * sub ) / zr, det = ux.x * uy.y - ux.y * uy.x;
 			vec2 g = abs( det ) > 1e-16 ? vec2( zx * uy.y - zy * ux.y, ux.x * zy - uy.x * zx ) * k / det : vec2( 0.0 );                         // slope of the receiver, cm per cm
 			float gl = length( g ); g *= min( 1.0, 3.0 / max( gl, 1e-4 ) ); float texel = 1.0 / ( size.x * k ), z0 = zr - 0.004 - texel * ( 0.7 + 0.8 * min( gl, 3.0 ) );
 			float ign = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ), n1 = fract( ign + 0.618034 * sub ), n2 = fract( ign * 7.13 + 0.754878 * sub );
@@ -125,9 +126,17 @@ function install(THREE,caps){
   spot=spot.replace(call,(m,f)=>`{ keyNdl = dot( geometryNormal, directLight.direction ); float ks = ${f}; if ( receiveShadow ) directLight.color *= ks; else keyAO = 1.0; directLight.color *= mix( smoothstep( -0.95, 0.80, filmY ), 1.0, smoothstep( 0.15, 0.70, dot( viewMatrix[ 1 ].xyz, geometryNormal ) ) ); }`).replace(RE,()=>soft(.085,8));
   dirl=dirl.replace('getDirectionalLightInfo( directionalLight, directLight );',m=>m+`
 		#if UNROLLED_LOOP_INDEX < 2
-			directLight.color *= smoothstep( 1.35, 2.30, filmY ) * mix( UNROLLED_LOOP_INDEX == 0 ? vec3( 0.20, 0.27, 0.42 ) : vec3( 1.25, 0.68, 0.42 ), vec3( 1.0 ), 1.0 - smoothstep( - 0.30, 0.40, dot( directLight.direction, geometryViewDir ) ) );
+			directLight.color *= smoothstep( 1.35, 2.30, filmY ) * mix( vec3( 0.175, 0.28, 0.45 ), vec3( 1.0 ), 1.0 - smoothstep( -0.34, 0.45, dot( directLight.direction, geometryViewDir ) ) );
 			#ifdef STANDARD
 				if ( filmY > 1.35 ) directLight.color *= dollShade( filmP, ( vec4( directLight.direction, 0.0 ) * viewMatrix ).xyz );
+				#ifdef USE_ANISOTROPY
+					// Transmitted light through strands at the outline of the hair.
+					{
+						float edge = 1.0 - clamp( dot( geometryNormal, geometryViewDir ), 0.0, 1.0 );
+						float side = smoothstep( -0.25, 0.8, dot( geometryNormal, directLight.direction ) );
+						reflectedLight.directSpecular += directLight.color * ( 0.014 * edge * edge * side );
+					}
+				#endif
 			#endif
 		#endif`).replace(RE,()=>soft(.060,.9));
   // the eye light rides on the camera and is seen only in clear-coated things above the strings, which means his eyes: one small sparkle, always at eleven o'clock
@@ -169,6 +178,8 @@ function install(THREE,caps){
 		#endif
 		dollBlocks( filmP, wn, wr, 0.5 / max( material.roughness * material.roughness * 1.6, 0.05 ), wc, kc, od, os, oc ); vec3 body = vec3( 0.075, 0.062, 0.052 );
 		irradiance *= keyAO * od * mix( 0.5 + 0.5 * smoothstep( -0.95, 0.80, filmY ), 1.0, smoothstep( 0.15, 0.70, wn.y ) );      // same flag as the key: the side of the neck stays quieter than the doll
+		// Red floor return on downward-facing surfaces above the strings.
+		irradiance += vec3( 0.46, 0.026, 0.057 ) * smoothstep( 1.30, 2.12, filmY ) * smoothstep( -0.34, 0.86, -wn.y ) * od;
 		 float ao = mix( 1.0, keyAO, 0.85 ); radiance = mix( body, radiance, os ) * ao;
 		#ifdef USE_CLEARCOAT
 			clearcoatRadiance = mix( body, clearcoatRadiance, oc ) * ao;

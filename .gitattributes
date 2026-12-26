@@ -5,3 +5,4 @@
 *.aac binary
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+video/Dani-California-Solo-v14.mp4 filter=lfs diff=lfs merge=lfs -text

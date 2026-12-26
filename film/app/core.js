@@ -41,9 +41,16 @@ export async function makeCore({W=1080,H=1920,env='assets/env/studio.hdr',ss=1}=
   // prep(k,n,u): set the scene for sub-frame k of n; u in [-.5,.5) is the shutter position
     function render({sub=4,prep=()=>{},post:pp={},toCanvas=true}={}){
     renderer.setRenderTarget(acc); renderer.setClearColor(0,0); renderer.clear(true,false,false);
-    for(let k=0;k<sub;k++){ prep(k,sub,(k+.5)/sub-.5); lights.jitter(halton(k+1,2),halton(k+1,3),k); const jx=halton(k+1,2)-.5,jy=halton(k+1,3)-.5; camera.setViewOffset(w,h,jx,jy,w,h); add.material.uniforms.j.value.set(-jx,jy); const ju=ss<1?[-jx/w,jy/h]:[0,0]; camera.updateMatrixWorld();
+    // Subpixel jitter is relative to the director's frame. Restore the
+    // unjittered view for the disc layer and the projected fret guide.
+    const view=camera.view?.enabled?{...camera.view}:null;
+    const dx=view?view.offsetX/view.fullWidth*w:0;
+    const dy=view?view.offsetY/view.fullHeight*h:0;
+    for(let k=0;k<sub;k++){ prep(k,sub,(k+.5)/sub-.5); lights.jitter(halton(k+1,2),halton(k+1,3),k); const jx=halton(k+1,2)-.5,jy=halton(k+1,3)-.5; camera.setViewOffset(w,h,dx+jx,dy+jy,w,h); add.material.uniforms.j.value.set(-jx,jy); const ju=ss<1?[-jx/w,jy/h]:[0,0]; camera.updateMatrixWorld();
       renderer.setRenderTarget(rt); renderer.setClearColor(scene.userData.clear||0x000000,1); renderer.clear(); renderer.render(scene,camera); renderer.setRenderTarget(acc); renderer.autoClear=false; {const q=add.material.uniforms; q.nr.value=camera.near; q.fr.value=camera.far; q.foc.value=pp.focus||50; q.ap.value=pp.aperture||0} add.render(renderer); if(discObj){const q=mq.material.uniforms; q.ju.value.set(ju[0],ju[1]); q.ivp.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse); q.k.value=1/sub; q.nr.value=camera.near; q.fr.value=camera.far; q.foc.value=pp.focus||50; q.ap.value=pp.aperture||0; renderer.setRenderTarget(mk); if(k===0){renderer.setClearColor(0,0); renderer.clear(true,false,false)} mq.render(renderer)} renderer.autoClear=true; pause(acc) }
-    camera.clearViewOffset(); let ex={}; if(discObj){const u=discObj.material.uniforms.uHas,o=u.value; u.value=0; camera.layers.set(5); renderer.setRenderTarget(drt); renderer.setClearColor(0,0); const sm=renderer.shadowMap.autoUpdate, bg=scene.background; renderer.shadowMap.autoUpdate=false; renderer.clear(); renderer.render(scene,camera); renderer.shadowMap.autoUpdate=sm; camera.layers.set(0); u.value=o; ex={discs:drt.texture,mask:mk.texture}}
+    if(view)camera.setViewOffset(view.fullWidth,view.fullHeight,view.offsetX,view.offsetY,view.width,view.height);
+    else camera.clearViewOffset();
+    let ex={}; if(discObj){const u=discObj.material.uniforms.uHas,o=u.value; u.value=0; camera.layers.set(5); renderer.setRenderTarget(drt); renderer.setClearColor(0,0); const sm=renderer.shadowMap.autoUpdate, bg=scene.background; renderer.shadowMap.autoUpdate=false; renderer.clear(); renderer.render(scene,camera); renderer.shadowMap.autoUpdate=sm; camera.layers.set(0); u.value=o; ex={discs:drt.texture,mask:mk.texture}}
     post.render({color:acc.textures[0],far:acc.textures[1],size:acc.textures[2],depth:rt.depthTexture,camera,out,show:toCanvas,...ex,...pp}); renderer.setRenderTarget(null); }
 
   // finished picture -> 4:2:0 video planes (BT.709, limited range, top row first), four bytes packed per texel
@@ -56,5 +63,16 @@ export async function makeCore({W=1080,H=1920,env='assets/env/studio.hdr',ss=1}=
   function grab(){ const n=W*H, go=(q,t,off)=>{renderer.setRenderTarget(t); q.render(renderer); renderer.readRenderTargetPixels(t,0,0,t.width,t.height,yuv.subarray(off,off+t.width*t.height*4))};
     go(qY,pY,0); qC.material.uniforms.w.value.fromArray(CB); go(qC,pC,n); qC.material.uniforms.w.value.fromArray(CR); go(qC,pC,n+n/4); renderer.setRenderTarget(null); return yuv }
   const loader=new GLTFLoader(); const loadGLB=async u=>{const g=await loader.loadAsync(u); g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true; for(const m of [].concat(o.material)){for(const k of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap']) if(m[k]) m[k].anisotropy=6}}}); return g};
-  return {THREE,renderer,scene,camera,lights,post,render,grab,times,setDiscs,loadGLB,W,H,canvas:renderer.domElement,jpeg:(q=.95)=>renderer.domElement.toDataURL('image/jpeg',q)};
+  // Draw notation exactly once after lens effects, into BOTH the encoder
+  // target and the optional monitor. Restoring state keeps subframes independent.
+  function overlay(layer,ortho,show){
+    const target=renderer.getRenderTarget(),clear=renderer.autoClear;
+    try{
+      renderer.autoClear=false;
+      renderer.setRenderTarget(out);
+      renderer.render(layer,ortho);
+      if(show){renderer.setRenderTarget(null);renderer.render(layer,ortho)}
+    }finally{renderer.setRenderTarget(target);renderer.autoClear=clear}
+  }
+  return {THREE,renderer,scene,camera,lights,post,render,overlay,grab,times,setDiscs,loadGLB,W,H,canvas:renderer.domElement,jpeg:(q=.95)=>renderer.domElement.toDataURL('image/jpeg',q)};
 }
