@@ -1,5 +1,7 @@
 # Dani California · Tiny guitarist
 
+[Watch the solo](https://atomiquest.github.io/dani/) · [Jump to the tap dance](https://atomiquest.github.io/dani/?t=41.83)
+
 The 51.6-second vertical cut uses 3,096 frames at 60 fps and 1080 × 1920 pixels. The sound is the outro of the supplied dani.mp3, from 3:49.033 to 4:40.633. Playback speed and stereo channels are preserved.
 
 ## Version 14 · Fixed video
