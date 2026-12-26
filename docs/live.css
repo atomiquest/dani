@@ -1,0 +1,89 @@
+/* The header and camera controls share the existing playback chrome. */
+#home img{width:43px;height:51px;transform:rotate(-10deg)}
+#home{white-space:nowrap;letter-spacing:.025em}
+header{gap:12px;pointer-events:none}
+header>*{pointer-events:auto}
+header .scene{display:inline-flex;margin-left:auto}
+#changeMode{display:none;margin-right:auto;font-size:.95rem;padding:0 1.15rem;height:46px}
+.watching #changeMode{display:inline-flex}
+.watching header .scene{display:none}
+.watching header #exitPlayer{margin:0}
+#explore{font-size:1.07rem;padding:0 1.56rem}
+#explore svg{width:1.35em;height:1.35em}
+.live .screen{opacity:0;pointer-events:none}
+.live .art,.live .shade,.live #dust,.live #screen #resume{display:none}
+#world,#viewport,#viewport canvas,#preparing{position:absolute;inset:0;width:100%;height:100%}
+#world{z-index:1;isolation:isolate;background:#110d0b}
+#viewport{touch-action:none;cursor:grab;outline:none;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#viewport.grabbing{cursor:grabbing}
+#viewport canvas{display:block;touch-action:none}
+#world:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0d05066b,transparent 19%,transparent 72%,#0b0705b8),radial-gradient(ellipse at center,transparent 48%,rgba(16,3,4,.28))}
+#notation{position:absolute;pointer-events:none;top:max(env(safe-area-inset-top),2.6vh);left:50%;transform:translateX(-50%);width:clamp(340px,min(46vw,61vh),650px);z-index:1}
+#notation canvas{width:100%;display:block}
+#camBar{position:absolute;z-index:2;bottom:calc(var(--bottom) + 71px);left:50%;display:flex;align-items:center;gap:3px;white-space:nowrap;padding:5px;border-radius:32px;transform:translateX(-50%);transition:opacity .28s,transform .28s;box-shadow:0 4px 24px #15070526;background:#120d0ca8}
+#camBar button{border-radius:24px;padding:0 10px;gap:8px;font-size:.94rem;min-height:42px}
+#camBar button:has(span){padding-right:14px}
+#camBar svg{width:21px;height:21px;stroke-width:1.85}
+#camBar :is(button:focus-visible,button[aria-pressed=true]:not(#tabToggle)){background:#fff3dc24}
+#tabToggle[aria-pressed=true]{color:#ffb695}
+#tabToggle[aria-pressed=false]{opacity:.64}
+#camBar i{height:20px;width:1px;background:#ffffff42;margin:0 2px}
+#camBar #readyPlay{display:none;padding:0 17px}
+.paused #camBar #readyPlay{display:inline-flex}
+#camBar #readyPlay svg{width:15px;height:15px}
+#cameraTip{position:absolute;z-index:1;pointer-events:none;bottom:calc(var(--bottom) + 138px);left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;font:700 .94rem var(--font);text-shadow:0 2px 6px black,0 1px 3px #000;transition:opacity .3s}
+#cameraTip.done,.idle #cameraTip{opacity:0}
+.live.idle #camBar{opacity:0;pointer-events:none;transform:translate(-50%,10px)}
+#preparing{z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;background:#0e0807bd;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#preparing img{animation:tilt 1.6s ease infinite}
+#preparing strong{font:400 2.45rem/1 Bebas,Impact,sans-serif;letter-spacing:.016em}
+#preparing progress{width:min(230px,70vw);height:5px;accent-color:var(--red);border-radius:6px;appearance:none;background:#fff3;border:none}
+#preparing progress::-webkit-progress-bar{background:transparent}
+#preparing progress::-webkit-progress-value{background:var(--red);border-radius:4px;transition:width .15s}
+#cancelStage{margin-top:17px;font-size:.94rem;height:45px;padding:0 1.4rem}
+@keyframes tilt{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(15deg)}}
+@media(hover:hover){#camBar button:not(.primary):hover{background:#ffefd324}}
+@media(max-width:900px){
+ #notation{top:calc(var(--top) + 48px);width:min(100vw,51vh)}
+ #camBar button{min-width:40px;padding:0 8px}
+ #camBar button:has(span){padding-right:8px}
+ .watching #showShare{font-size:0;width:46px;height:46px;padding:0}
+ .watching #showShare svg{width:21px;height:21px}
+}
+@media(max-width:740px),(max-height:560px){
+ header{gap:8px}
+ #home{font-size:clamp(1.16rem,5.6vw,1.52rem);gap:7px}
+ #home img{width:34px;height:40px}
+ #showShare,.watching #showShare,.circle{width:42px;height:42px;min-width:42px;min-height:42px}
+ #showShare{font-size:0;padding:0}
+ #showShare svg,.watching #showShare svg{width:20px;height:20px}
+ .watching header .scene{display:inline-flex;margin-left:auto;margin-right:0}
+ .watching #changeMode{min-height:42px;height:42px;font-size:.88rem;padding:0 1rem}
+ #camBar{gap:0;bottom:calc(var(--bottom) + 56px);padding:4px}
+ #camBar span{display:none}
+ #camBar button{min-height:40px}
+ #camBar i{margin:0 1px}
+ #camBar #readyPlay{font-size:.87rem;gap:6px;padding:0 11px}
+ #cameraTip{bottom:calc(var(--bottom) + 114px);font-size:.82rem}
+ #start,#explore{padding:0 4.7vw;font-size:clamp(.85rem,3.8vw,1rem);height:3.26rem}
+ .actions{gap:10px}
+}
+@media(max-width:365px){
+ #camBar button,#camBar button:has(span){min-width:36px;padding:0 6px}
+ #home img{width:30px;height:36px}
+ #camBar #readyPlay{padding:0 9px}
+ #start,#explore{padding:0 3.5vw;height:2.9rem}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #camBar{bottom:calc(1.8vh + 47px);gap:0}
+ #cameraTip{display:none}
+ #camBar button{min-height:35px}
+ #home img{width:29px;height:34px}
+ #notation{width:min(40vw,70vh,100vw - 245px);top:3px}
+ .watching header .scene{order:1;margin:0}
+ .watching #showShare{order:2}
+ #start,#explore{min-height:38px;height:40px;padding:0 1rem;font-size:.87rem}
+ .watching #changeMode{font-size:0;width:42px;min-width:42px;padding:0}
+ .watching #changeMode svg{width:21px;height:21px}
+}
+.watching.idle header>*{pointer-events:none}

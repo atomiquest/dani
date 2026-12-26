@@ -1,8 +1,16 @@
-# Dani California · Tiny guitarist
+# Dani California · John Frusciante
 
-[Watch the solo](https://atomiquest.github.io/dani/) · [Jump to the tap dance](https://atomiquest.github.io/dani/?t=41.83)
+[Explore in 3D](https://atomiquest.github.io/dani/?view=3d) · [Watch the solo](https://atomiquest.github.io/dani/) · [Jump to the tap dance](https://atomiquest.github.io/dani/?t=41.83)
 
 The 51.6-second vertical cut uses 3,096 frames at 60 fps and 1080 × 1920 pixels. The sound is the outro of the supplied dani.mp3, from 3:49.033 to 4:40.633. Playback speed and stereo channels are preserved.
+
+## Interactive player
+
+Drag to orbit the guitar. Pinch or scroll to zoom, even while paused. **Close-up** follows the little guy. **Guitar** shows the full instrument. Use the music button to hide the tab. Share includes the camera angle and optionally the current time. Switch to **Watch video** for the original camera cuts.
+
+The player also accepts arrow keys to rotate, + and − to zoom, R to reset and K to pause. Serve the `docs` folder over HTTP to test it locally. A direct 3D link opens paused so the viewer can start the sound.
+
+The scene in `docs/live` uses the project's Three.js version, optimized models and the v14 sound. The animation uses the audio clock. Run `node tools/bake-pose.cjs` with Node 24+ after choreography changes. Devices without WebGL2 use a lower-resolution WebAssembly renderer. Its build command is in `tools/raster.c`.
 
 ## Version 14 · Fixed video
 

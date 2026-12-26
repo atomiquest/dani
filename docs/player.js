@@ -1,7 +1,10 @@
 import {attachStream} from './stream.js';
 import peaks from './wave.js';
 const $=name=>document.getElementById(name),all=q=>[...document.querySelectorAll(q)];
-const deck=$('deck'),film=$('film'),wave=$('waveform'),seek=$('seek'),waveBox=wave.parentNode;
+const deck=$('deck'),video=$('film'),wave=$('waveform'),seek=$('seek'),waveBox=wave.parentNode;
+const solo=new Audio(),query=new URL(location.href).searchParams;
+let film=video,live=null,loadingScene=null,getting=false,attempt=0,stream=null,recording=null;
+const isLive=()=>film===solo;
 const length=51.6,clip=t=>Math.max(0,Math.min(length,t)),time=t=>'0:'+String(Math.floor(clip(t))).padStart(2,'0');
 const icon=(button,name,label)=>{
   button.querySelector('use').setAttribute('href','#'+name);
@@ -12,7 +15,7 @@ let onScreen=false,drag=false,raf=0,timeout,toastTimer,chosen=0,resumeOnClose=fa
 const initial=Number(new URL(location.href).searchParams.get('t'));
 let at=Number.isFinite(initial)&&initial>0&&initial<length?initial:0;
 const updateLabel=()=>{
-  $('start').querySelector('span').textContent=at?'Play from '+time(at):stopped?'Replay solo':'Play solo';
+  $('start').querySelector('span').textContent=at?'Play '+time(at):stopped?'Replay video':'Play video';
   $('start').querySelector('use').setAttribute('href',stopped&&!at?'#again':'#play');
 };
 function toast(msg){
@@ -69,27 +72,40 @@ function tick(){
 function show(){
  clearTimeout(timeout);deck.classList.remove('idle');
  if(!film.paused&&onScreen)timeout=setTimeout(()=>{
-   if(!film.paused&&!drag&&!document.querySelector('dialog[open]')&&$('rates').hidden&&!document.querySelector('.controls button:focus-visible, header button:focus-visible, .sound:hover'))deck.classList.add('idle');
- },2400);
+   if(!film.paused&&!drag&&!document.querySelector('dialog[open]')&&$('rates').hidden&&!document.querySelector('.controls button:focus-visible, header button:focus-visible, #camBar:focus-within:not(:has(:focus:not(:focus-visible))), .sound:hover'))deck.classList.add('idle');
+ },isLive()?4300:2400);
 }
 function setView(value){
  onScreen=value;deck.classList.toggle('watching',value);
  document.querySelector('.intro').inert=value;
- $('screen').inert=!value;
+ $('screen').inert=!value||isLive();
+ deck.classList.toggle('live',value&&isLive());
+ $('world').hidden=!(value&&isLive());
+ live?.enable(value&&isLive());
+ const mode=$('changeMode'),label=isLive()?'Watch video':'Explore 3D';
+ icon(mode,isLive()?'movie':'cube',label);
+ mode.querySelector('span').textContent=label;
  show();
 }
 function to(t){
  const pos=clip(t);
- aim(pos);
+ if(!isLive())ensureStream(pos);
  if(film.readyState>=1&&film.duration>0&&Number.isFinite(film.duration)){pending=false;film.currentTime=pos;}
  else {at=pos;pending=true}
  progress(pos);
 }
+function ensureStream(t){
+ if(!stream)stream=attachStream(video,t,()=>{if(!isLive()){deck.classList.add('paused');$('loading').hidden=true;toast('Couldn’t load the video. Tap play to retry.')}});
+ else stream(t);
+}
 async function play(start){
+ if(getting)return;
  setView(true);
  if(typeof start==='number')to(start);
  else if(film.ended)to(0);
+ const expected=film;
  try{await film.play()}catch(err){
+   if(film!==expected)return;
    if(err.name==='AbortError')return;
    deck.classList.add('paused');
    $('loading').hidden=true;
@@ -101,9 +117,11 @@ function toggle(){
  else if(film.paused)play();else film.pause();
 }
 function cover(finished=false){
+ if(getting){cancelOpen();return}
+ if(isLive())changeMedia(video);
  film.pause();at=0;pending=false;stopped=finished;setView(false);updateLabel();progress(0);
- if(location.search.includes('t=')){
-  const here=new URL(location.href);here.searchParams.delete('t');history.replaceState(null,'',here);
+ if(location.search){
+  const here=new URL(location.href);for(const key of ['t','view','cam','tab'])here.searchParams.delete(key);history.replaceState(null,'',here);
  }
 }
 function closeRates(){
@@ -142,21 +160,26 @@ function applyQueuedStart(){
    pending=false;to(at);
  }
 }
-film.addEventListener('loadedmetadata',applyQueuedStart);
-film.addEventListener('durationchange',applyQueuedStart);
-film.addEventListener('canplay',applyQueuedStart);
-film.onpause=()=>{
+for(const media of [video,solo]){
+ const on=(name,fn)=>media.addEventListener(name,()=>{if(film===media)fn()});
+ on('loadedmetadata',applyQueuedStart);
+on('durationchange',applyQueuedStart);
+on('canplay',applyQueuedStart);
+on('pause',()=>{
  cancelAnimationFrame(raf);
  deck.classList.add('paused');icon($('toggle'),'play','Play');$('loading').hidden=true;show();
-};
-film.onplay=()=>{
+});
+on('play',()=>{
  cancelAnimationFrame(raf);deck.classList.remove('paused');
  icon($('toggle'),'pause','Pause');show();tick();
-};
-film.onplaying=film.oncanplay=()=>$('loading').hidden=true;
-film.onwaiting=()=>{if(onScreen&&!film.paused)$('loading').hidden=false};
-film.onended=()=>cover(true);
-film.addEventListener('seeked',()=>{if(onScreen&&!drag)progress(film.currentTime)});
+});
+ on('playing',()=>$('loading').hidden=true);
+ on('canplay',()=>$('loading').hidden=true);
+on('waiting',()=>{if(onScreen&&!film.paused)$('loading').hidden=false});
+on('ended',()=>{if(isLive()){to(0);show()}else cover(true)});
+on('seeked',()=>{if(onScreen&&!drag)progress(film.currentTime)});
+ on('volumechange',sound);
+}
 function seekTip(value){
  const t=clip(value);
  $('seekLabel').style.left='clamp(16px,'+100*t/length+'%,calc(100% - 16px))';
@@ -193,7 +216,7 @@ $('volume').onclick=()=>{
  sound();
 };
 $('level').oninput=()=>{film.volume=Number($('level').value);film.muted=film.volume===0;sound()};
-film.onvolumechange=sound;
+
 for(const speed of [.25,.5,.75,1,1.25,1.5]){
  const b=document.createElement('button');b.textContent=speed+'×';
  b.setAttribute('aria-pressed',String(speed===1));
@@ -216,6 +239,7 @@ async function full(){
  else if(document.webkitFullscreenElement)document.webkitExitFullscreen();
  else if(deck.requestFullscreen&&document.fullscreenEnabled)await deck.requestFullscreen();
  else if(deck.webkitRequestFullscreen)deck.webkitRequestFullscreen();
+ else if(isLive())toast("Fullscreen is unavailable in this browser.");
  else if(film.webkitEnterFullscreen){if(!onScreen)play(at);film.webkitEnterFullscreen()}
  else {if(!onScreen)play(at);else toast('Use your browser’s fullscreen option.')}
  }catch{toast('Fullscreen is unavailable in this browser.')}
@@ -231,6 +255,7 @@ document.addEventListener('webkitfullscreenchange',fullLabel);
 function link(){
  const clean=new URL(location.pathname,location.origin);
  if($('fromHere').checked&&chosen>0)clean.searchParams.set('t',Number(chosen.toFixed(2)));
+ if(isLive())live.share(clean.searchParams);
  $('address').value=clean.href;
 }
 $('showShare').onclick=()=>{
@@ -258,11 +283,13 @@ $('copyBtn').onclick=async()=>{
  }else $('copyBtn').querySelector('span').textContent='Select and copy';
 };
 $('other').onclick=async()=>{
- try{await navigator.share({title:'Dani California — Tiny Guitarist',url:$('address').value})}
+ try{await navigator.share({title:'Dani California — John Frusciante',url:$('address').value})}
  catch(e){if(e.name!=='AbortError')$('address').select()}
 };
 document.addEventListener('keydown',e=>{
+ if(getting){if(e.key==='Escape')cancelOpen();return}
  if(document.querySelector('dialog[open]'))return;
+ if(isLive()&&!e.target.matches('input')&&live.key(e)){show();e.preventDefault();return}
  show();
  if(e.key==='Escape'){if(!$('rates').hidden)closeRates();else if(onScreen)cover();return}
  if(e.target.matches('input')||e.metaKey||e.altKey||e.ctrlKey)return;
@@ -278,5 +305,64 @@ document.addEventListener('keydown',e=>{
 deck.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')show()});
 deck.addEventListener('focusin',show);
 deck.addEventListener('pointerup',e=>{if(!e.target.closest('#screen'))show()});
-const aim=attachStream(film,at,()=>{deck.classList.add('paused');$('loading').hidden=true;toast('Couldn’t load the video. Tap play to retry.')});
+// Switching views keeps the same moment and playback settings. 3D uses
+// the small audio track alone so the phone never has two decoders running.
+function changeMedia(next){
+ const old=film;
+ if(old===next)return;
+ cancelAnimationFrame(raf);
+ old.pause();film=next;pending=false;
+ next.volume=old.volume;next.muted=old.muted;next.playbackRate=old.playbackRate;
+ icon($('toggle'),'play','Play');deck.classList.add('paused');
+ $('loading').hidden=true;sound();
+}
+function cancelOpen(){
+ attempt++;getting=false;
+ $('preparing').hidden=true;
+ for(const x of ['header','footer','.intro'])document.querySelector(x).inert=x==='.intro'&&onScreen;
+ $('screen').inert=!onScreen||isLive();
+ if(onScreen)show();
+}
+function watchVideo(){
+ const p=solo.currentTime,playing=!solo.paused;changeMedia(video);
+ setView(true);to(p);
+ if(playing)play();
+}
+async function openStage(fromLink=false){
+ if(getting||isLive())return;
+ const t=onScreen?(pending?at:film.currentTime):at;
+ const autoplay=!fromLink&&(!onScreen||!film.paused);
+ const token=++attempt;
+ getting=true;
+ film.pause();closeRates();
+ $('stageProgress').value=.02;$('preparing').hidden=false;
+ for(const x of ['header','footer','.intro','#screen'])document.querySelector(x).inert=true;
+ $('cancelStage').focus({preventScroll:true});
+ try{
+   if(!recording)recording=fetch('./live/solo.m4a').then(r=>{if(!r.ok)throw Error('Missing audio');return r.blob()}).then(b=>{solo.src=URL.createObjectURL(new Blob([b],{type:'audio/mp4'}));solo.preload='auto'}).catch(e=>{recording=null;throw e});
+   if(!loadingScene){
+     loadingScene=import('./live/scene.js').then(({getStage})=>getStage(
+       solo,query,v=>{$('stageProgress').value=v},show,
+       ()=>{if(isLive()){watchVideo();toast('3D paused. Switched to the film.')}}
+     )).catch(e=>{loadingScene=null;throw e});
+   }
+   [live]=await Promise.all([loadingScene,recording]);
+   if(attempt!==token)return;
+   changeMedia(solo);cancelOpen();setView(true);to(t);live.render(t);
+   if(autoplay)play();
+ }catch(e){
+   console.error('Interactive stage:',e);
+   if(attempt!==token&&film!==solo)return;
+   cancelOpen();
+   if(isLive())watchVideo();
+   toast('The 3D stage couldn’t load. Try again or play the video.');
+ }
+}
+$('explore').onclick=()=>openStage();
+$('cancelStage').onclick=cancelOpen;
+$('readyPlay').onclick=toggle;
+$('changeMode').onclick=()=>isLive()?watchVideo():openStage();
+
 setView(false);updateLabel();sound();atmosphere();new ResizeObserver(layoutWave).observe(wave);layoutWave();seekTip(at);
+
+if(query.get('view')==='3d')openStage(true);
