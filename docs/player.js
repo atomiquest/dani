@@ -118,10 +118,11 @@ function toggle(){
 }
 function cover(finished=false){
  if(getting){cancelOpen();return}
+ live?.restartCamera();
  if(isLive())changeMedia(video);
  film.pause();at=0;pending=false;stopped=finished;setView(false);updateLabel();progress(0);
  if(location.search){
-  const here=new URL(location.href);for(const key of ['t','view','cam','tab'])here.searchParams.delete(key);history.replaceState(null,'',here);
+  const here=new URL(location.href);for(const key of ['t','view','cam','tab','intro'])here.searchParams.delete(key);history.replaceState(null,'',here);
  }
 }
 function closeRates(){
@@ -341,7 +342,7 @@ async function openStage(fromLink=false){
  try{
    if(!recording)recording=fetch('./live/solo.m4a').then(r=>{if(!r.ok)throw Error('Missing audio');return r.blob()}).then(b=>{solo.src=URL.createObjectURL(new Blob([b],{type:'audio/mp4'}));solo.preload='auto'}).catch(e=>{recording=null;throw e});
    if(!loadingScene){
-     loadingScene=import('./live/scene.js?v=18').then(({getStage})=>getStage(
+     loadingScene=import('./live/scene.js?v=19').then(({getStage})=>getStage(
        solo,query,v=>{$('stageProgress').value=v},show,
        ()=>{if(isLive()){watchVideo();toast('3D paused. Switched to the film.')}}
      )).catch(e=>{loadingScene=null;throw e});

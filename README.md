@@ -6,7 +6,11 @@ The 51.6-second vertical cut uses 3,096 frames at 60 fps and 1080 × 1920 pixels
 
 ## Interactive player
 
-Drag to orbit the guitar. Pinch or scroll to zoom, even while paused. **Close-up** follows the little guy. **Guitar** frames the instrument. **Stage** pulls back to [show the whole band setup](https://atomiquest.github.io/dani/?view=3d&cam=stage&tab=0). The guitar rests on the stage floor and its cable plugs into the amp head on the first of the two tall stacks on the right. Everything around the tiny player is full size. The guitar has a 64.77 cm scale, the stacks stand 172 cm tall and the kick drum is 60 cm across.
+[Open the stage](https://atomiquest.github.io/dani/?view=3d&tab=0). Press Play to move from the full stage to the tiny guitarist over the first 3.2 seconds. Pausing, seeking and changing playback speed also affect the move. With reduced motion enabled, playback cuts straight to the player.
+
+Drag to orbit or pinch or scroll to zoom. Manual camera controls take over immediately, even while paused. **Close-up** follows the little guy. **Guitar** frames the instrument. **Stage** pulls back to [stay on the wide shot](https://atomiquest.github.io/dani/?view=3d&cam=stage&intro=0&tab=0). Shared links preserve a manually chosen view.
+
+The guitar rests on the padded lid of a 72 cm touring case at center stage. Its cable hangs over the edge and plugs into the amp head on the first tall stack on the right. The guitar has a 64.77 cm scale, the stacks stand 172 cm tall and the kick drum is 60 cm across.
 
 Use the music button to toggle the tab. Share includes the camera angle and optionally the current time. Switch to **Watch video** for the original camera cuts.
 

@@ -77,9 +77,14 @@ export function plugIn(root,amp,socket,floor,software){
     socket[0]-left,socket[1]-down,socket[2]+forward
   ));
   const path=[
-    point(A,axis,-.14),point(A,axis,.85),new T.Vector3(-10.68,2.77,16.18),
-    new T.Vector3(-13.51,1.37,19.94),new T.Vector3(-16.42,-1.89,22.58),
-    new T.Vector3(-19.83,-3.76,24.76),atFloor(-23.3,25.9),
+    // The short bend after the boot clears the padded lip at z=21.
+    // From there the cable hangs nearly straight under its own weight.
+    point(A,axis,-.14),point(A,axis,.85),new T.Vector3(-10.4,2.43,15.85),
+    new T.Vector3(-12.18,1.01,17.96),new T.Vector3(-13.5,-1.94,19.86),
+    new T.Vector3(-14.04,-3.85,20.89),new T.Vector3(-15.09,-8.12,22.19),
+    new T.Vector3(-16.45,-19.8,24.17),new T.Vector3(-18.2,-47.16,25.29),
+    atFloor(-19.05,26.12,14.792),atFloor(-21.08,27.24,6.472),
+    atFloor(-25.39,28.43,1.852),atFloor(-31,28.66,.042),
     // A broad coil of slack on the floor to the left of the guitar.
     atFloor(-35.6,27.7),atFloor(-49.3,23.1),atFloor(-58.2,12.9),
     atFloor(-60.5,.4),atFloor(-55.9,-10.7),atFloor(-43.8,-14.5),
@@ -101,21 +106,22 @@ export function plugIn(root,amp,socket,floor,software){
   const curve=new T.CatmullRomCurve3(path,false,'centripetal');
   const raw=curve.getPoint.bind(curve);
   curve.getPoint=(t,out)=>{const p=raw(t,out);p.y=Math.max(low,p.y);return p};
-  curve.arcLengthDivisions=1536;
-  const tubing=new T.TubeGeometry(curve,software?432:600,radius,software?7:10,false);
-  // A warm sidelight picks out the hanging lead against black speaker
-  // cloth. Bake its falloff once for both the hardware and software views.
+  curve.arcLengthDivisions=1728;
+  const tubing=new T.TubeGeometry(curve,software?480:660,radius,software?7:10,false);
+  // The speaker cloth and the case each catch a warm sidelight along
+  // the hanging cable. Bake this once for the hardware and fallback views.
   const {position,normal}=tubing.attributes;
   const colors=new Float32Array(position.count*3);
   const dark=new T.Color(0x1e1b21),lit=new T.Color(0xf49b66),col=new T.Color();
   for(let i=0;i<position.count;i++){
     const raised=T.MathUtils.smoothstep(position.getY(i),floor+2,floor+15);
     const edge=Math.max(0,.61*normal.getZ(i)-.79*normal.getX(i));
-    col.copy(dark).lerp(lit,raised*(.055+.90*edge**3)).toArray(colors,i*3);
+    const strength=position.getX(i)<0 ? .38:1;
+    col.copy(dark).lerp(lit,raised*strength*(.055+.90*edge**3)).toArray(colors,i*3);
   }
   tubing.setAttribute('color',new T.BufferAttribute(colors,3));
   const rubber=new T.MeshStandardMaterial({vertexColors:true,metalness:.08,roughness:.37});
   const wire=new T.Mesh(tubing,rubber);
   wire.name='Instrument cable';root.add(wire,plugs([[tip,axis],[input,outward]],software));
-  return curve.getSpacedPoints(580);
+  return curve.getSpacedPoints(660);
 }

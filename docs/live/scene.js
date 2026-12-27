@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createPerformer} from './pose.js';
-import {createStage} from './stage.js?v=18';
+import {createStage} from './stage.js?v=19';
 import {createWires} from './wires.js';
-import {createCamera} from './camera.js?v=18';
+import {createCamera} from './camera.js?v=19';
 import {makeTab} from './tab.js';
 
 async function assets(progress){
@@ -165,5 +165,5 @@ export async function getStage(audio,query,progress,wake,fail){
     else {cancelAnimationFrame(raf);raf=0}
   }
   progress(1);
-  return {enable,render,key:orbit.key,share:orbit.share};
+  return {enable,render,key:orbit.key,share:orbit.share,restartCamera:orbit.restart};
 }

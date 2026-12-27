@@ -3,8 +3,6 @@ import * as T from 'three';
 // The floor, plank joins, pools of light, and contact shadows all use world
 // coordinates. This works from a low angle and from both sides of the guitar.
 const deck=1024, detail=256;
-const body=[[-14.6,0],[-13.7,-7.2],[-12.1,-11.6],[-9,-14.5],[-5,-15.6],[1,-14.9],[8.9,-11.6],[14,-11.6],[25,-13.7],[29.5,-12.6],[32.2,-10.7],[31.7,-9.6],[27.2,-8.1],[22,-6],[19.1,-2.5],[19.3,3.8],[22,7],[25.5,10.5],[25.1,12.5],[21,13.3],[13,11.3],[8,11.7],[2,14.4],[-5,15.7],[-10,13.8],[-13.4,8]];
-const neck=[[17,-3],[65,-2.2],[71,-4.2],[83,-1.7],[84,3.8],[81,5.5],[70,4.3],[65,2.4],[17,3]];
 function paint(shapes,lead,level,software,size){
   const c=document.createElement('canvas'),N=software?1024:1536;
   c.width=c.height=N;
@@ -74,9 +72,9 @@ function paint(shapes,lead,level,software,size){
   pool(157,-61,116,76,'#ffad7448');
   pool(201,14,144,72,'#ffe1f557');
   pool(-227,-40,127,99,'#ffaa745b');
-  // Two overlapping beams, fixed to the instrument rather than the camera.
-  pool(32,0,121,62,'#ffae79bc');
-  pool(32,0,75,34,'#fff2d6c6');
+  // Warm spill from the light on the guitar case.
+  pool(32,0,145,89,'#ffae796e');
+  pool(32,0,91,60,'#fff2d649');
   g.globalCompositeOperation='source-over';
   const dim=g.createRadialGradient(0,-96,172,0,-96,416);
   dim.addColorStop(0,'#1b080a00');dim.addColorStop(.63,'#19061051');dim.addColorStop(1,'#0e0509');
@@ -101,14 +99,6 @@ function paint(shapes,lead,level,software,size){
     shadow(7*f,0,0,.88,fill);
     shadow(1.4*f,0,0,.91,fill);
   }
-  function shape(points){
-    g.beginPath();g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);g.closePath();g.fill();
-  }
-  shadow(1.6,1.3,-1.65,.53,()=>shape(neck));
-  shadow(2.2,0,-.4,.42,()=>shape(neck));
-  shadow(1.9,1.7,-1.8,.53,()=>shape(body));
-  shadow(1.3,0,0,.77,()=>shape(body));
-  shadow(.36,0,0,.64,()=>shape(body));
   const trace=(start,end,w)=>{
     g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();
     for(let i=start;i<=end;i++){
@@ -120,7 +110,7 @@ function paint(shapes,lead,level,software,size){
   // Only bake contact under the length resting on the stage. Stop at
   // the rise to the input so the hanging portion casts no dark stripe.
   if(first>=0){
-    shadow(1.32,.68,-.68,.62,()=>trace(0,last,1.22));
+    shadow(1.32,.68,-.68,.62,()=>trace(first,last,1.22));
     shadow(.36,.20,-.26,.76,()=>trace(first,last,.84));
     shadow(.13,0,0,.8,()=>trace(first,last,.76));
   }

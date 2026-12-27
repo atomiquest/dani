@@ -6,10 +6,11 @@ import {makeDrums} from './drums.js?v=18';
 import {bassRig} from './bass.js';
 import {makeMic} from './backline.js?v=17';
 import {makeStack,socket} from './combo.js?v=18';
-import {makeFloor} from './floor.js?v=18';
-import {plugIn} from './lead.js?v=17';
+import {makeFloor} from './floor.js?v=19';
+import {makePodium} from './podium.js';
+import {plugIn} from './lead.js?v=19';
 const {sin,cos,sqrt,pow,exp,abs,max,min,PI,hypot}=Math;
-const rad=PI/180,FL=-4.405,TAU=2*PI;
+const rad=PI/180,FL=-76.405,TAU=2*PI;
 const clamp=x=>max(0,min(1,x));
 const smooth=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
 const bell=x=>exp(-x*x);
@@ -192,7 +193,7 @@ function emblem(software){
 }
 function drums(software){
   const kit=makeDrums(T,software),face=kit.getObjectByName('Resonant head');
-  // Keep the print on the actual perforated skin. Everything else in the
+  // Keep the drumhead blank, with subtle reflected stage light. Everything else in the
   // kit can share one stationary mesh and a single vertex-lit draw call.
   kit.attach(face);
   face.removeFromParent();
@@ -209,11 +210,6 @@ function drums(software){
   g.fillStyle=edge;g.fillRect(0,0,512,512);
   g.strokeStyle='#c89c7969';g.lineWidth=1.6;
   g.beginPath();g.arc(256,256,241,0,TAU);g.stroke();
-  g.translate(256,128);g.transform(1,-.05,-.21,1,0,0);
-  // Small hand-lettered band initials and a tapered brush stroke.
-  g.fillStyle='#ffefd7';
-  g.fill(new Path2D('M-100 26V-26H-71Q-56 -26 -56 -10Q-56 2 -65 5L-54 26H-70L-80 8H-85V26Z M-85 -15V-3H-77Q-70 -3 -70 -9Q-70 -15 -77 -15Z M-49 -26H-34V-6H-20V-26H-5V26H-20V5H-34V26H-49Z M49 -7H34Q34 -16 26 -16Q17 -16 17 0Q17 16 26 16Q34 16 34 7H49Q48 27 26 27Q2 27 2 0Q2 -27 26 -27Q49 -27 49 -7Z M56 26V-26H82Q102 -26 102 -8Q102 10 82 10H71V26Z M71 -15V-1H80Q87 -1 87 -8Q87 -15 80 -15Z'),'evenodd');
-  g.fillStyle='#d74232';g.fill(new Path2D('M-112 42Q-36 24 113 37Q-15 35 -112 49Z'));
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
   face.material=new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false});
   const group=new T.Group();
@@ -250,6 +246,9 @@ export function createStage({scene,software=false}){
   const amp=place(makeStack(software),158,0,-190,-8);
   const second=place(amp.clone(),237.22,0,-178.87,-8);
   for(const cab of [amp,second])mark(cab,38,18,170);
+  // The guitar, animated strings and performer retain their original world coordinates.
+  root.add(makePodium(software));
+  footprints.push({x:34,z:0,a:0,w:55,d:21,h:72});
   const cable=plugIn(root,amp,socket,FL,software);
   const bass=place(bassRig(software),-225,0,-180,9);
   mark(bass,46,22,110);
