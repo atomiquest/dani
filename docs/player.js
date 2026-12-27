@@ -341,7 +341,7 @@ async function openStage(fromLink=false){
  try{
    if(!recording)recording=fetch('./live/solo.m4a').then(r=>{if(!r.ok)throw Error('Missing audio');return r.blob()}).then(b=>{solo.src=URL.createObjectURL(new Blob([b],{type:'audio/mp4'}));solo.preload='auto'}).catch(e=>{recording=null;throw e});
    if(!loadingScene){
-     loadingScene=import('./live/scene.js').then(({getStage})=>getStage(
+     loadingScene=import('./live/scene.js?v=16').then(({getStage})=>getStage(
        solo,query,v=>{$('stageProgress').value=v},show,
        ()=>{if(isLive()){watchVideo();toast('3D paused. Switched to the film.')}}
      )).catch(e=>{loadingScene=null;throw e});

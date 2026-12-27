@@ -6,7 +6,7 @@ The 51.6-second vertical cut uses 3,096 frames at 60 fps and 1080 × 1920 pixels
 
 ## Interactive player
 
-Drag to orbit the guitar. Pinch or scroll to zoom, even while paused. **Close-up** follows the little guy. **Guitar** shows the full instrument. Use the music button to hide the tab. Share includes the camera angle and optionally the current time. Switch to **Watch video** for the original camera cuts.
+Drag to orbit the guitar. Pinch or scroll to zoom, even while paused. **Close-up** follows the little guy. **Guitar** opens the [wide stage view](https://atomiquest.github.io/dani/?view=3d&cam=wide). The guitar rests on the stage boards with a cable running from its recessed jack to the combo amp. Use the music button to hide the tab. Share includes the camera angle and optionally the current time. Switch to **Watch video** for the original camera cuts.
 
 The player also accepts arrow keys to rotate, + and − to zoom, R to reset and K to pause. Serve the `docs` folder over HTTP to test it locally. A direct 3D link opens paused so the viewer can start the sound.
 

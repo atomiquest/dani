@@ -3,9 +3,12 @@
 // Every spotlight wash on the set is baked once when the meshes are made.
 import * as T from 'three';
 import {makeDrums} from './drums.js';
-import {makeStack,makeMic} from './backline.js';
+import {makeStack,makeMic} from './backline.js?v=16';
+import {makeCombo,socket} from './combo.js';
+import {makeFloor} from './floor.js';
+import {plugIn} from './lead.js';
 const {sin,cos,sqrt,pow,exp,abs,max,min,PI,hypot}=Math;
-const rad=PI/180,FL=-46.5,CX=35,BEARING=-53.5,DRUM=134,CL=166;
+const rad=PI/180,FL=-4.405,CX=35,BEARING=-37,DRUM=82,CL=166;
 const clamp=x=>max(0,min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
 const bell=x=>exp(-x*x);
@@ -175,108 +178,6 @@ function emblem(software){
   }
   return o;
 }
-function deck(footprints,software){
-  // Pack more rings around the riser and speaker footprints.
-  const rings=software?[0,68,101,110,121,134,148,169]:[0,24,44,61,73,82,91,99,104,108,111,114,117,120,123,126,129,132,135,138,141,145,151,157,162,165,170];
-  return patch('Rosewood floor',software?80:330,rings.length-1,(u,_,i,j)=>{
-    const a=TAU*u,r=rings[j],v=r<80?r/320:.25+(r-80)/124;
-    const px=-r*sin(a),pz=-r*cos(a);
-    const spec=(.5+.5*cos(29*a+sin(7*a)))**3*(.5+.5*sin(64*a+sin(9*a)));
-    const glow=v**2.4*spec, lamp=(.5+.5*sin(66*a+1.4*sin(27*a)))**3*smooth(38,148,r);
-    let shade=1;
-    for(const f of footprints){
-      if(r>f.r+f.d+12||r<f.r-f.d-39)continue;
-      const dx=abs(px*f.c-pz*f.s-f.offset),dz=px*f.s+pz*f.c+f.r;
-      const d=hypot(max(0,dx-f.w),max(0,abs(dz)-f.d));
-      if(d<9)shade*=1-.76*bell(d/3.1);
-      const streak=(1-smooth(f.w-1,f.w+2,dx))*(1-smooth(.6,33,dz-f.d));
-      if(dz>0)shade*=1-.52*streak;
-    }
-    const edge=1-.72*smooth(157,167,r);
-    const L=shade*edge*mix(.8,.3+.64*house(a),smooth(38,130,r)),reflect=.83+.17*lamp;
-    return [CX+px,FL,pz,L*(130+103*v+73*glow)*reflect,L*(12+19*v+167*glow+24*lamp*v),L*(49+49*v+35*glow)*reflect];
-  });
-}
-const HULL=[[-14.7,0],[-13.5,-7.4],[-12,-11.9],[-9.3,-14.7],[-5,-16],[1,-15.3],[4.2,-14.1],[9.4,-11.7],[13.8,-11.6],[20,-13.6],[24.6,-12.8],[25.6,-11.2],[21,-7],[19.4,-3],[65,-2.3],[69.5,-4.6],[80.5,-5.5],[83.3,-3.5],[82,1.2],[74.6,3.4],[69.1,4.5],[65,2.3],[19.4,3],[21,5.5],[26,8],[31.9,9.5],[32.4,10.5],[29.4,13.1],[24.6,13.8],[9.2,11.7],[1.2,14.8],[-4.5,15.6],[-9,14],[-12.2,9.5]].map(([x,y])=>[x,-y]);
-// Bake a soft shadow from the guitar footprint. Planar coordinates in cm.
-// The neck sits higher than the body, so its shadow spreads farther.
-function shadowStrength(x,z){
-    const neck=smooth(21,32,x), px=x-.38*neck, pz=z+.32+1.5*neck;
-    let d2=1e6,inside=false;
-    for(let a=0,b=HULL.length-1;a<HULL.length;b=a++){
-      const [x0,z0]=HULL[b],[x1,z1]=HULL[a],dx=x1-x0,dz=z1-z0;
-      const t=clamp(((px-x0)*dx+(pz-z0)*dz)/(dx*dx+dz*dz));
-      const d=(px-x0-dx*t)**2+(pz-z0-dz*t)**2;
-      if(d<d2)d2=d;
-      if((z0>pz)!==(z1>pz)&&px<x0+(pz-z0)*dx/dz) inside=!inside;
-    }
-    const d=sqrt(d2)*(inside?-1:1);
-    const contact=1-smooth(-.4-neck,1+neck*3,d);
-    const soft=exp(-(max(0,d)**2)/(12+17*neck));
-    return min(.90,(.54-.25*neck)*contact+(.40-.07*neck)*soft);
-}
-function shadowMap(){
-  const w=256,h=128,dat=new Uint8Array(w*h);
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-    dat[j*w+i]=Math.round(255*shadowStrength((i+.5)/2-30,(j+.5)/2-32));
-  }
-  return dat;
-}
-// Glossy lacquer on the raised centre of the stage. A view-dependent,
-// brushed reflection of the footlights is evaluated on the actual plane.
-const topY=-4.53,edgeZ=x=>-7.6-15*(1-smooth(22,35,x));
-function platform(){
-  const map=new T.DataTexture(shadowMap(),256,128,T.RedFormat);
-  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;
-  const m=new T.ShaderMaterial({
-    uniforms:{footprint:{value:map}},toneMapped:false,
-    vertexShader:`varying vec3 P;
-      void main(){
-        P=(modelMatrix*vec4(position,1.)).xyz;
-        gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
-      }`,
-    fragmentShader:`varying vec3 P;
-      uniform sampler2D footprint;
-      void main(){
-        vec2 st=(P.xz+vec2(30.,32.))/vec2(128.,64.);
-        float shade=texture2D(footprint,st).r;
-        vec2 a=P.xz-vec2(34.,-16.);
-        vec3 D=normalize(P-cameraPosition);
-        vec2 R=P.xz+D.xz*32.;
-        float glint=.5+.5*sin(.205*R.y+.012*R.x+.35*sin(R.y*.67));
-        float gold=.5+.5*cos(.125*R.y+.033*R.x+.35*sin(.62*R.y));
-        glint*=glint; gold*=gold;
-        float glow=exp(-dot(a*a,vec2(.00076,.00113)));
-        float grain=.985+.015*sin(P.x*1.67+.4*sin(.07*P.z));
-        vec3 c=vec3(108.,11.,37.)+vec3(77.,34.,43.)*glow
-          +vec3(39.,35.,31.)*glint*glint+vec3(41.,24.,22.)*gold*gold;
-        c*=grain*(1.-.86*shade)/255.;
-        gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
-        #include <colorspace_fragment>
-      }`
-  });
-  const points=[],indices=[];
-  const span=[-30,...Array.from({length:27},(_,i)=>22+i/2),98];
-  const rim=span.map(x=>[x,edgeZ(x)]).concat([[98,29],[-30,29]]);
-  for(let i=0;i<span.length;i++){
-    const x=span[i],k=i*2;
-    points.push(x,topY,edgeZ(x),x,topY,29);
-    if(i)indices.push(k-2,k-1,k,k-1,k+1,k);
-  }
-  const g=new T.BufferGeometry();g.setAttribute('position',attr(points));g.setIndex(indices);
-  const top=new T.Mesh(g,m);top.name='Guitar deck';
-  // A continuous skirt seals the riser from all reverse and side angles.
-  const tones=[[19,7,10],[44,9,16],[57,12,19],[91,28,30],[63,13,22]];
-  const skirt=patch('Riser skirt',rim.length,4,(u,v,i,j)=>{
-    const [x,z]=rim[i%rim.length],h=[0,4,40.5,41.73,topY-FL][j];
-    return [x,FL+h,z,...tones[j]];
-  });
-  top.add(skirt);
-  return top;
-}
-// Fixed-color geometry for software rasterizers. Keep the same world-space
-// positions, including the separate limbs of the stands, and avoid sampling
-// images or using custom shaders on this path.
 function compactSilk(){
   const heights=[-.25,15,51,88,125,155];
   return patch('Pleated silk',354,5,(u,v,i,j)=>{
@@ -289,21 +190,6 @@ function compactSilk(){
     const e=(.11+.78*face+.59*glint*(.3+face))*strength;
     return [CX-r*sin(a),FL+h,-r*cos(a),22+203*e,8+126*e+16*e*e,14+31*e+18*e*e];
   });
-}
-function compactDeck(){
-  const span=[-30,-20,-16,-14,-12,-9,-5,0,4,9,14,19,21,23,25,27,29,31,33,35,42,52,62,66,69,74,79,82,84,86,90,98];
-  const zs=[-23,-17,-14,-11,-7,-5,-3,-1,1,3,5,7,10,13,16,19,24,29];
-  const top=patch('Guitar deck',span.length-1,zs.length-1,(u,v,i,j)=>{
-    const x=span[i],z=max(edgeZ(x),zs[j]);
-    const d=1-.86*shadowStrength(x,z),g=bell((x-34)/36)*bell((z+16)/30);
-    const shine=(.5+.5*cos(.245*z+.022*x))**3;
-    return [x,topY,z,d*(118+73*g+30*shine),d*(13+33*g+22*shine),d*(39+38*g+18*shine)];
-  });
-  const rim=span.map(x=>[x,edgeZ(x)]).concat([[98,29],[-30,29]]);
-  top.add(patch('Riser skirt',rim.length,1,(u,v,i)=>{
-    const [x,z]=rim[i%rim.length];return [x,mix(FL,topY,v),z,20+43*v,7+7*v,10+11*v];
-  }));
-  return top;
 }
 function compactRig(){
   let p=[],rgb=[],ix=[];
@@ -374,24 +260,30 @@ export function createStage({scene,software=false}){
   const root=new T.Group();root.name='Gold room';
   root.add(software?compactSilk():satin());
   const footprints=[];
-  function cast(angle,r,w,d,offset=0){
-    footprints.push({c:cos(angle*rad),s:sin(angle*rad),r,w,d,offset});
+  function mark(o,w,d,h){
+    footprints.push({x:o.position.x,z:o.position.z,a:o.rotation.y,w,d,h});
   }
-  cast(BEARING,DRUM,13.50,7.50);cast(BEARING,113,.65,.76,-10.7);
-  root.add(software?compactDeck():platform());
-  // Positions relative to the centre of the neck. Props never follow a lens.
-  hang(root,rig?.kit??prop(makeDrums(T)),BEARING,DRUM,FL);
-  hang(root,emblem(software),BEARING,154,FL+25.75);
-  hang(root,rig?.mic??prop(makeMic(T)),BEARING,113,FL,-10.7,11);
+  // The actual back of body.glb is at -4.400 cm. The entire band and the
+  // guitar now share one floor, with only the drum kit on a short riser.
+  const combo=makeCombo(software);
+  combo.position.set(-4.5,FL,-36);combo.rotation.y=-20*rad;
+  root.add(combo);mark(combo,15.95,6.98,22);
+  const cable=plugIn(root,combo,socket,FL,software);
+  const kit=hang(root,rig?.kit??prop(makeDrums(T)),BEARING,DRUM,FL);
+  kit.scale.setScalar(1.7);mark(kit,22.95,12.75,8);
+  const sign=hang(root,emblem(software),BEARING,154,FL+40);
+  sign.scale.setScalar(1.7);
+  const mic=hang(root,rig?.mic??prop(makeMic(T)),BEARING,55,FL,-16,11);
+  mic.scale.setScalar(1.82);mark(mic,1.9,1.9,3);
   const amp=rig?.stack??prop(makeStack(T));
-  function bank(angle,range,y,count,scale){
-    const W=count*7.85*scale,dy=y-FL;
-    cast(angle,range,W/2,2*scale);
-    if(dy>0)hang(root,solid('Cabinet support',new T.BoxGeometry(W+.65,dy,5.1*scale),[17,8,11]),angle,range,FL+dy/2);
+  function bank(angle,range,count,scale){
+    const W=count*7.85*scale;
+    const a=angle*rad;
+    footprints.push({x:CX-range*sin(a),z:-range*cos(a),a,w:W/2,d:1.75*scale,h:16*scale});
     if(software){
       for(let i=0;i<count;i++){
         const cab=amp.clone();
-        cab.scale.setScalar(scale);hang(root,cab,angle,range,y,7.85*scale*(i-(count-1)/2));
+        cab.scale.setScalar(scale);hang(root,cab,angle,range,FL,7.85*scale*(i-(count-1)/2));
       }
       return;
     }
@@ -400,18 +292,15 @@ export function createStage({scene,software=false}){
     speakers.name='Amp bank '+angle;
     for(let i=0;i<count;i++)speakers.setMatrixAt(i,new T.Matrix4().makeTranslation(7.85*(i-(count-1)/2),0,0));
     speakers.scale.setScalar(scale);
-    hang(root,speakers,angle,range,y);
+    hang(root,speakers,angle,range,FL);
   }
-  bank(-66,121,FL,2,1.31);
-  bank(-41,127,FL,2,1.14);
-  bank(-86,110,-23,2,1.6);
-  bank(-19,124,-20,2,1.51);
-  bank(25,118,-14,2,1.39);
-  bank(43,129,-21,2,1.48);
-  bank(66,122,-23,3,1.66);
-  bank(87,110,-24,2,1.56);
-  bank(109,131,-37,2,1.55);
-  root.add(deck(footprints,software));
+  bank(-76,101,2,2.44);
+  bank(-7,100,2,2.31);
+  bank(25,118,2,2.50);
+  bank(60,119,2,2.17);
+  bank(99,131,2,1.96);
+  bank(-118,115,2,2.29);
+  root.add(makeFloor(FL,footprints,cable,software));
   scene.add(root);
   root.updateMatrixWorld(true);
   root.traverse(o=>{o.matrixAutoUpdate=false;});

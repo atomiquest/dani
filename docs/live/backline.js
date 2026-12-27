@@ -22,7 +22,7 @@ function kit(T, label) {
 
 // The raised insignia uses a single ribbon on each grille. The audience never
 // gets close enough to resolve the thickness of individual strokes.
-function script(T) {
+export function script(T) {
   const paths = [
     // M
     [[3,5],[1,3],[1,1.9],[2.5,.65],[4,.75],[6,2],[9,6],[12,11],[14.5,15.8],[10,1],[20.6,15.8],[17,5],[16.4,1.9],[17,.6],[19,1],[21,3]],
@@ -158,10 +158,11 @@ export function makeMic(T){
   const cord=[
     [-1.19,15.11,-.70],[-1.40,14.78,-.82],[-1.03,13.68,-.58],[-.13,12.55,-.16],
     [.09,10,-.12],[.03,6.6,-.16],[-.11,4.3,-.12],[-.18,.77,-.32],[-.50,.32,-.90],
-    [-1,.039,-1.34],[-2.5,.039,-1.69],[-3.63,.039,-1.1],[-3.98,.039,.41],[-5.92,.039,1.22]
+    [-1,.039,-1.34],[-2.5,.039,-1.69],[-3.31,.039,-2.62],[-2.92,.039,-3.93],
+    [-.95,.039,-5.1],[.22,.039,-6.7],[.35,.039,-9.6]
   ];
   const curve=new T.CatmullRomCurve3(cord.map(p=>new T.Vector3(...p)));
-  const g=new T.TubeGeometry(curve,40,.037,4,false),pos=g.attributes.position;
+  const g=new T.TubeGeometry(curve,52,.037,4,false),pos=g.attributes.position;
   for(let i=0;i<pos.count;i++)pos.setY(i,Math.max(0,pos.getY(i)));
   add('XLR cable',g,rubber);
   return group;
