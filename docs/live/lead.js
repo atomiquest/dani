@@ -70,27 +70,52 @@ export function plugIn(root,amp,socket,floor,software){
   const outward=new T.Vector3(0,0,1).transformDirection(amp.matrixWorld);
   const A=point(tip,axis,boot),B=point(input,outward,boot),low=floor+radius;
   const atFloor=(x,z,h=0)=>new T.Vector3(x,low+h,z);
-  // A soft loop of slack. The crossing rises one cable diameter, then
-  // settles back on the deck. Both end tangents match the rubber boots.
+
+  // Coordinates from the head's socket. The front edge of the cabinets
+  // projects 6.2 cm past the fascia. The hanging section clears that lip.
+  const hang=(left,down,forward)=>amp.localToWorld(new T.Vector3(
+    socket[0]-left,socket[1]-down,socket[2]+forward
+  ));
   const path=[
-    point(A,axis,-.14),point(A,axis,.75),new T.Vector3(-10.2,2.38,15.38),
-    new T.Vector3(-12.15,.84,17.82),new T.Vector3(-14.6,-2.62,20.12),
-    atFloor(-17.75,21.8),atFloor(-24.4,20.65),atFloor(-31,16.9),
-    atFloor(-33.7,11.4),atFloor(-31.8,5.4),atFloor(-25.8,3.8),
-    atFloor(-21.22,7.8),atFloor(-22.8,13.2),atFloor(-28.5,15.02),
-    atFloor(-31.1,14.4,.33),atFloor(-33.1,13.11,.76),atFloor(-35.6,10.3,.19),
-    atFloor(-36.5,5.5),atFloor(-33.8,-1.7),atFloor(-27.2,-7.2),atFloor(-23.3,-13.1),
-    atFloor(-22.74,-17.8),new T.Vector3(-22.5,-2.65,-20.4),
-    new T.Vector3(-22.31,.1,-21.55),new T.Vector3(-21.93,8.35,-22.58),
-    new T.Vector3(-21.03,13.12,-24.12),point(B,outward,1.65),point(B,outward,.42),point(B,outward,-.14)
+    point(A,axis,-.14),point(A,axis,.85),new T.Vector3(-10.68,2.77,16.18),
+    new T.Vector3(-13.51,1.37,19.94),new T.Vector3(-16.42,-1.89,22.58),
+    new T.Vector3(-19.83,-3.76,24.76),atFloor(-23.3,25.9),
+    // A broad coil of slack on the floor to the left of the guitar.
+    atFloor(-35.6,27.7),atFloor(-49.3,23.1),atFloor(-58.2,12.9),
+    atFloor(-60.5,.4),atFloor(-55.9,-10.7),atFloor(-43.8,-14.5),
+    atFloor(-31.8,-9.6),atFloor(-26.7,.2),atFloor(-30.8,10.6),
+    atFloor(-42.1,15.9),atFloor(-51.5,15.4),atFloor(-55.1,14.1,.29),
+    atFloor(-58.2,12.9,.75),atFloor(-61.1,11.1,.31),atFloor(-64.2,7.8),
+    // The slack runs behind the guitar, then arcs upstage towards the stack.
+    atFloor(-68.1,-3.1),atFloor(-63.2,-19.5),atFloor(-43.1,-32.8),
+    atFloor(-9.8,-36.4),atFloor(34.2,-44.3),atFloor(80.6,-40.6),
+    atFloor(115,-47.6),atFloor(147,-71.8),atFloor(163,-104.5),
+    atFloor(169,-126.5),atFloor(171,-136.6),
+    // Ease off the boards and into the nearly vertical gravity drop.
+    hang(9.4,147.44,30.5),hang(8.7,145.8,26.8),hang(8.1,142.3,23.9),
+    hang(7.5,135.2,21.5),hang(6.6,115.5,18.8),hang(4.5,73.4,16.9),
+    hang(1.7,30.1,15.6),hang(.68,11.7,15.1),hang(.25,5.73,14.3),
+    hang(.08,2.41,12.6),hang(0,.61,10.1),point(B,outward,1.76),
+    point(B,outward,.54),point(B,outward,-.14)
   ];
   const curve=new T.CatmullRomCurve3(path,false,'centripetal');
   const raw=curve.getPoint.bind(curve);
   curve.getPoint=(t,out)=>{const p=raw(t,out);p.y=Math.max(low,p.y);return p};
-  curve.arcLengthDivisions=512;
-  const tubing=new T.TubeGeometry(curve,software?136:240,radius,software?7:12,false);
-  const rubber=new T.MeshStandardMaterial({color:0x221f23,metalness:.06,roughness:.46});
+  curve.arcLengthDivisions=1536;
+  const tubing=new T.TubeGeometry(curve,software?432:600,radius,software?7:10,false);
+  // A warm sidelight picks out the hanging lead against black speaker
+  // cloth. Bake its falloff once for both the hardware and software views.
+  const {position,normal}=tubing.attributes;
+  const colors=new Float32Array(position.count*3);
+  const dark=new T.Color(0x1e1b21),lit=new T.Color(0xf49b66),col=new T.Color();
+  for(let i=0;i<position.count;i++){
+    const raised=T.MathUtils.smoothstep(position.getY(i),floor+2,floor+15);
+    const edge=Math.max(0,.61*normal.getZ(i)-.79*normal.getX(i));
+    col.copy(dark).lerp(lit,raised*(.055+.90*edge**3)).toArray(colors,i*3);
+  }
+  tubing.setAttribute('color',new T.BufferAttribute(colors,3));
+  const rubber=new T.MeshStandardMaterial({vertexColors:true,metalness:.08,roughness:.37});
   const wire=new T.Mesh(tubing,rubber);
   wire.name='Instrument cable';root.add(wire,plugs([[tip,axis],[input,outward]],software));
-  return curve.getSpacedPoints(230);
+  return curve.getSpacedPoints(580);
 }

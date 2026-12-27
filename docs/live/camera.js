@@ -1,6 +1,6 @@
 import {Vector3, MathUtils} from 'three';
 const {clamp,smoothstep,degToRad}=MathUtils;
-const home=[-43,7.4,7.6];
+const home=[-47,16,7.6];
 const $=id=>document.getElementById(id);
 const wrap=a=>((a+180)%360+360)%360-180;
 
@@ -11,7 +11,7 @@ export function createCamera(camera,performer,query,invalidate,wake){
   const pointers=new Map(),target=new Vector3(),center=new Vector3(33,-1.2,0);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(matchMedia('(pointer:coarse)').matches)tip.textContent='Drag to rotate · Pinch to zoom';
-  const limit=([a,b,z])=>[wrap(a),clamp(b,3,88),clamp(z,1.9,234)];
+  const limit=([a,b,z])=>[wrap(a),clamp(b,3,88),clamp(z,1.9,845)];
   const cam=(query.get('cam')||'').split(',').map(Number);
   let desired=cam.length===3&&cam.every(Number.isFinite)?limit(cam):home.slice();
   let current=desired.slice(),previous=0,mode='';
@@ -25,16 +25,22 @@ export function createCamera(camera,performer,query,invalidate,wake){
   function go(params,name=''){
     desired=limit(params);
     mode=name;
-    for(const id of ['whole','closeup'])$(id).setAttribute('aria-pressed',String(mode===id));
+    for(const id of ['whole','closeup','fullStage'])$(id).setAttribute('aria-pressed',String(mode===id));
     tip.classList.add('done');
     wake();invalidate();
   }
   function wide(){
     const a=view.clientWidth/view.clientHeight;
-    if(a<.88)return [-67,43,clamp(92/a,184,234)];
-    return [-18,26,Math.max(98,145/a)];
+    if(a<.88)return [-77,62,clamp(111/a,231,256)];
+    return [-12,34,Math.max(103,174/a)];
+  }
+  function stage(){
+    const a=view.clientWidth/view.clientHeight;
+    const narrow=1-smoothstep(a,.5,1.4);
+    return [-4-15*narrow,11+5*narrow,clamp((546-216*narrow)/a,390,845)];
   }
   if(query.get('cam')==='wide'){mode='whole';$('whole').setAttribute('aria-pressed','true')}
+  if(query.get('cam')==='stage'){mode='fullStage';$('fullStage').setAttribute('aria-pressed','true')}
   const whole=()=>go(wide(),'whole');
   const close=()=>go([MathUtils.radToDeg(performer.state(time).yaw),13,5.25],'closeup');
   const zoom=factor=>go([desired[0],desired[1],desired[2]*factor]);
@@ -43,6 +49,7 @@ export function createCamera(camera,performer,query,invalidate,wake){
   let time=0;
   $('closeup').onclick=close;
   $('whole').onclick=whole;
+  $('fullStage').onclick=()=>go(stage(),'fullStage');
   $('resetCam').onclick=reset;
   $('zoomIn').onclick=()=>zoom(.75);
   $('zoomOut').onclick=()=>zoom(4/3);
@@ -94,7 +101,10 @@ export function createCamera(camera,performer,query,invalidate,wake){
   }
   function frame(t,state,aspect){
     time=t;
-    if(mode==='whole'){desired=wide();if(previous===0)current=desired.slice()}
+    if(mode==='whole'||mode==='fullStage'){
+      desired=mode==='whole'?wide():stage();
+      if(previous===0)current=desired.slice();
+    }
     const now=performance.now(),dt=clamp(now-previous,5,50);previous=now;
     const ease=reduce?1:1-Math.exp(-dt/(pointers.size?28:100));
     const turn=wrap(desired[0]-current[0]),tilt=desired[1]-current[1],dolly=Math.log(desired[2]/current[2]);
@@ -106,10 +116,10 @@ export function createCamera(camera,performer,query,invalidate,wake){
       current[2]*=Math.exp(ease*dolly);
     }
     const a=degToRad(current[0]),z=current[2];
-    // At long distances clear the cabinets as we orbit behind the guitar.
-    // Leave the full range of low angles available at the strings.
-    const rear=smoothstep(Math.abs(current[0]),75,136);
-    const minPitch=(20+21*rear)*smoothstep(z,14,39);
+    // Keep the eye above the riser and stacks when looking from backstage.
+    // From the audience side, low shots can include the full stage.
+    const rear=smoothstep(Math.abs(current[0]),84,125);
+    const minPitch=rear*54*smoothstep(z,63,160);
     const b=degToRad(Math.max(current[1],minPitch));
     const wideBlend=smoothstep(z,11,71);
     const headWeight=.56+.39*(1-smoothstep(z,1.9,4.9));
@@ -121,18 +131,24 @@ export function createCamera(camera,performer,query,invalidate,wake){
       soft.add(p.lerpVectors(other.pos,other.head,headWeight));
     }
     soft.multiplyScalar(.25).sub(target).multiplyScalar(.52).clampLength(0,Math.min(.8,z*aspect*.085));
-    // A tall viewport looks along the strings from the cable end. Bring
-    // the amp and the loop of slack into that frame together.
-    const portrait=aspect<.88?smoothstep(z,65,161)*(1-rear):0;
-    center.set(19-11*portrait,1-portrait,-1.5-18.5*portrait);
+    // Pull up from the guitar towards the kit as the view opens out.
+    // The blend also works with pinch, mouse wheel and shared orbit links.
+    const room=smoothstep(z,aspect<.88?226:153,373)*(1-smoothstep(Math.abs(current[0]),26,91));
+    const narrow=1-smoothstep(aspect,.5,1.4);
+    const portrait=aspect<.88?smoothstep(z,65,161)*(1-rear)*(1-room):0;
+    center.set(1+room*(16+23*narrow),room*(22+16*narrow),-1-120*room-11*portrait);
     target.add(soft).lerp(center,wideBlend);
     const height=z*(1+(1-wideBlend)*Math.max(0,.52/aspect-1));
-    camera.fov=Math.max(34,MathUtils.radToDeg(2*Math.atan(height/220)));
+    const distance=110+178*smoothstep(z,112,373)+30*smoothstep(z,376,685);
+    camera.fov=Math.max(34,MathUtils.radToDeg(2*Math.atan(height/(2*distance))));
     camera.aspect=aspect;
     const d=height*.5/Math.tan(degToRad(camera.fov)*.5);
     camera.near=Math.max(.04,d*.006);
-    // Keep the coil clear of the playback controls on short phone screens.
-    if(portrait)camera.setViewOffset(aspect,1,0,portrait*clamp(47/view.clientHeight,.05,.083),aspect,1);
+    // Leave room under the coil for the playback and camera controls.
+    const vh=view.clientHeight;
+    const margin=clamp((vh<561?90:152)/vh-.157,.024,.113);
+    const lift=portrait*clamp(54/vh,.057,.105)+room*margin*(1-.83*narrow);
+    if(lift)camera.setViewOffset(aspect,1,0,lift,aspect,1);
     else camera.clearViewOffset();
     camera.position.set(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(d).add(target);
     camera.lookAt(target);camera.updateMatrixWorld();
@@ -140,7 +156,8 @@ export function createCamera(camera,performer,query,invalidate,wake){
   }
   function share(params){
     params.set('view','3d');
-    if(mode==='whole')params.set('cam','wide');
+    if(mode==='fullStage')params.set('cam','stage');
+    else if(mode==='whole')params.set('cam','wide');
     else if(desired.some((v,i)=>Math.abs(v-home[i])>.001))params.set('cam',desired.map(n=>+n.toFixed(2)).join(','));
     if(notation.hidden)params.set('tab','0');
   }

@@ -19,9 +19,9 @@
   <link rel="icon" type="image/svg+xml" href="./pick.svg">
   <link rel="preload" as="font" href="fonts/bebas-neue.woff" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="live.css">
+  <link rel="stylesheet" href="live.css?v=17">
   <script type="importmap">{"imports":{"three":"./live/lib/three.module.js","three/addons/":"./live/lib/addons/"}}</script>
-  <script type="module" src="player.js?v=16"></script>
+  <script type="module" src="player.js?v=17"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -45,6 +45,7 @@
   <symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
   <symbol id="notes" viewBox="0 0 24 24"><path d="M3 6h4m6 0h8M3 12h11m6 0h1M3 18h4m6 0h8"/><circle cx="10" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
   <symbol id="wide" viewBox="0 0 24 24"><path d="M7 3H3v4m14-4h4v4M3 17v4h4m10 0h4v-4M7 17l10-10m-9 5-1 5 5-1m0-8 5-1-1 5"/></symbol>
+  <symbol id="showstage" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM8 4c0 5-1 8-6 10m0 0c3 0 4 2 4 6M16 4c0 5 1 8 6 10m0 0c-3 0-4 2-4 6M9 17h6"/></symbol>
   <symbol id="movie" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></symbol>
 </svg>
 <main id="deck">
@@ -69,6 +70,7 @@
       <i></i>
       <button id="closeup" title="Follow the tiny man" aria-label="Close-up"><svg><use href="#focus"/></svg><span>Close-up</span></button>
       <button id="whole" title="View the whole guitar" aria-label="Whole guitar"><svg><use href="#wide"/></svg><span>Guitar</span></button>
+      <button id="fullStage" title="View the full stage" aria-label="Stage"><svg><use href="#showstage"/></svg><span>Stage</span></button>
       <button id="resetCam" title="Reset camera" aria-label="Reset camera"><svg><use href="#reset"/></svg></button>
       <i></i>
       <button id="tabToggle" title="Show or hide tab" aria-label="Show or hide tab"><svg><use href="#notes"/></svg></button>

@@ -68,11 +68,15 @@ header .scene{display:inline-flex;margin-left:auto}
  #start,#explore{padding:0 4.7vw;font-size:clamp(.85rem,3.8vw,1rem);height:3.26rem}
  .actions{gap:10px}
 }
-@media(max-width:365px){
+@media(max-width:390px){
  #camBar button,#camBar button:has(span){min-width:36px;padding:0 6px}
  #home img{width:30px;height:36px}
  #camBar #readyPlay{padding:0 9px}
  #start,#explore{padding:0 3.5vw;height:2.9rem}
+}
+@media(max-width:350px){
+ #camBar #readyPlay{font-size:0;gap:0}
+ #camBar button,#camBar button:has(span){min-width:35px;padding:0 5px}
 }
 @media(orientation:landscape) and (max-height:560px){
  #camBar{bottom:calc(1.8vh + 47px);gap:0}

@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createPerformer} from './pose.js';
-import {createStage} from './stage.js?v=16';
+import {createStage} from './stage.js?v=17';
 import {createWires} from './wires.js';
-import {createCamera} from './camera.js?v=16';
+import {createCamera} from './camera.js?v=17';
 import {makeTab} from './tab.js';
 
 async function assets(progress){
@@ -84,7 +84,7 @@ async function softwareRenderer(surface,scene,camera,wires){
 
 export async function getStage(audio,query,progress,wake,fail){
   const view=document.getElementById('viewport'),notation=document.getElementById('notation');
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.04,540);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.04,1400);
   scene.background=new T.Color(0x29121a);
   progress(.08);
   const {performer,notes,guitar}=await assets(progress);
