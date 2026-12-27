@@ -31,13 +31,13 @@ export function createCamera(camera,performer,query,invalidate,wake){
   }
   function wide(){
     const a=view.clientWidth/view.clientHeight;
-    if(a<.88)return [-77,62,clamp(111/a,231,256)];
-    return [-12,34,Math.max(103,174/a)];
+    if(a<.88)return [-74,51,clamp(70/a,notation.hidden?138:162,182)];
+    return [-24,27,Math.max(76,127/a)];
   }
   function stage(){
     const a=view.clientWidth/view.clientHeight;
     const narrow=1-smoothstep(a,.5,1.4);
-    return [-4-15*narrow,11+5*narrow,clamp((546-216*narrow)/a,390,845)];
+    return [-8*narrow,5.5+9*narrow,clamp((545-239*narrow)/a,373,845)];
   }
   if(query.get('cam')==='wide'){mode='whole';$('whole').setAttribute('aria-pressed','true')}
   if(query.get('cam')==='stage'){mode='fullStage';$('fullStage').setAttribute('aria-pressed','true')}
@@ -136,18 +136,23 @@ export function createCamera(camera,performer,query,invalidate,wake){
     const room=smoothstep(z,aspect<.88?226:153,373)*(1-smoothstep(Math.abs(current[0]),26,91));
     const narrow=1-smoothstep(aspect,.5,1.4);
     const portrait=aspect<.88?smoothstep(z,65,161)*(1-rear)*(1-room):0;
-    center.set(1+room*(16+23*narrow),room*(22+16*narrow),-1-120*room-11*portrait);
+    // Keep the neck in the middle as the camera opens out to the full set.
+    const guitarX=29-10*portrait;
+    center.set(guitarX+room*(30+20*narrow-guitarX),room*27,-1-124*room-3*portrait);
     target.add(soft).lerp(center,wideBlend);
     const height=z*(1+(1-wideBlend)*Math.max(0,.52/aspect-1));
-    const distance=110+178*smoothstep(z,112,373)+30*smoothstep(z,376,685);
+    const distance=110+110*smoothstep(z,112,373)+15*smoothstep(z,376,685);
     camera.fov=Math.max(34,MathUtils.radToDeg(2*Math.atan(height/(2*distance))));
     camera.aspect=aspect;
     const d=height*.5/Math.tan(degToRad(camera.fov)*.5);
     camera.near=Math.max(.04,d*.006);
-    // Leave room under the coil for the playback and camera controls.
+    // Leave room under the guitar for the playback and camera controls.
     const vh=view.clientHeight;
-    const margin=clamp((vh<561?90:152)/vh-.157,.024,.113);
-    const lift=portrait*clamp(54/vh,.057,.105)+room*margin*(1-.83*narrow);
+    const controls=(vh<=560?96:view.clientWidth<=740?145:185)/vh;
+    const margin=clamp(controls-.146,.038,.16);
+    const headroom=portrait*clamp((notation.hidden?24:10)/vh,.012,.064);
+    const clearBody=clamp(controls-.196,0,.088)*wideBlend*(1-room)*(1-portrait);
+    const lift=headroom+clearBody+room*margin*(1-.49*narrow);
     if(lift)camera.setViewOffset(aspect,1,0,lift,aspect,1);
     else camera.clearViewOffset();
     camera.position.set(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(d).add(target);

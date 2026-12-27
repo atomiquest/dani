@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createPerformer} from './pose.js';
-import {createStage} from './stage.js?v=17';
+import {createStage} from './stage.js?v=18';
 import {createWires} from './wires.js';
-import {createCamera} from './camera.js?v=17';
+import {createCamera} from './camera.js?v=18';
 import {makeTab} from './tab.js';
 
 async function assets(progress){

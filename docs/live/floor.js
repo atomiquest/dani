@@ -65,17 +65,18 @@ function paint(shapes,lead,level,software,size){
     pool(x,-217,49,236,'#ff9927a4');
     pool(x,-219,13,170,'#ffde98a7');
   }
-  pool(0,-95,386,87,'#ff0e207a');
-  pool(20,-26,432,126,'#ff032bbc');
-  pool(2,52,454,99,'#fc1941c9');
-  pool(102,48,138,84,'#ff4296b5');
-  pool(-174,42,101,63,'#fc4e949b');
-  pool(-54,-61,109,66,'#fff2cab9');
-  pool(-44,28,57,58,'#ffe8c7c9');
-  pool(22,9,83,85,'#ff7b463e');
-  pool(157,-61,116,76,'#ffad7484');
-  pool(201,14,144,72,'#ffe1f5d2');
-  pool(-227,-40,127,99,'#ffaa7495');
+  pool(0,-95,386,87,'#ff0e2052');
+  pool(20,-26,432,126,'#ff032b81');
+  pool(2,52,454,99,'#fc19418b');
+  pool(102,48,138,84,'#ff42966e');
+  pool(-174,42,101,63,'#fc4e944e');
+  pool(-54,-61,109,66,'#fff2ca46');
+  pool(157,-61,116,76,'#ffad7448');
+  pool(201,14,144,72,'#ffe1f557');
+  pool(-227,-40,127,99,'#ffaa745b');
+  // Two overlapping beams, fixed to the instrument rather than the camera.
+  pool(32,0,121,62,'#ffae79bc');
+  pool(32,0,75,34,'#fff2d6c6');
   g.globalCompositeOperation='source-over';
   const dim=g.createRadialGradient(0,-96,172,0,-96,416);
   dim.addColorStop(0,'#1b080a00');dim.addColorStop(.63,'#19061051');dim.addColorStop(1,'#0e0509');

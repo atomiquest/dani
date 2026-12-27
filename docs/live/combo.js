@@ -4,73 +4,155 @@ import * as T from 'three';
 import {script} from './backline.js?v=17';
 export const socket=[29,148,11.8];
 const knobs=[-16,-10.25,-4.5,1.25,7,12.75,18.5];
+const angles=[.74,-.47,.05,.97,-1.02,.58,-.4];
 
-function cloth(software,head){
-  const c=document.createElement('canvas'),s=software?7:13,h=head?22:64;
+function seeded(seed){
+  return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+}
+// Round the raised lettering in pairs, preserving the width on tight turns.
+function insignia(){
+  const source=script(T),p=source.attributes.position,ix=source.index.array;
+  const pos=[],tri=[];
+  function pair(i,j,t,connect){
+    const b=pos.length/3;
+    for(let n=0;n<2;n++){
+      pos.push(9.45*((1-t)*p.getX(i+n)+t*p.getX(j+n)),
+        9.45*((1-t)*p.getY(i+n)+t*p.getY(j+n)),.06);
+    }
+    if(connect)tri.push(b-2,b-1,b,b-1,b+1,b);
+  }
+  for(let k=0;k<ix.length;k+=6){
+    const i=ix[k],j=ix[k+2];
+    if(!k||ix[k-4]!==i)pair(i,j,0,false);
+    pair(i,j,.22,true);pair(i,j,.78,true);
+    if(ix[k+6]!==j)pair(i,j,1,true);
+  }
+  const badge=new T.BufferGeometry();
+  badge.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  badge.setIndex(tri);badge.computeVertexNormals();return badge;
+}
+
+// Each grain is a small lozenge with a warm top edge and a shadow trough.
+// The seamless tile follows the actual sides and top of each cabinet.
+function vinyl(){
+  const N=256,grain=new Float32Array(N*N),tex=new Uint8Array(N*N*4),dice=seeded(245);
+  for(let i=0;i<8900;i++){
+    const x=dice()*N,y=dice()*N,r=1.3+2.6*dice(),z=.4+.6*dice();
+    for(let b=Math.floor(y-r);b<y+r;b++)for(let a=Math.floor(x-1.6*r);a<x+1.6*r;a++){
+      const k=(b&255)*N+(a&255),d=((a-x)*.67)**2+(b-y+(a-x)*.17)**2;
+      grain[k]=Math.max(grain[k],z*(1-d/(r*r)));
+    }
+  }
+  for(let i=0;i<N*N;i++){
+    const h=grain[i],light=grain[(i+N)&65535]-h+.32*(grain[(i+1)&65535]-h);
+    const v=Math.max(40,Math.min(255,131+light*155+h*60+38*dice()));
+    tex.set([v,v,v,255],i*4);
+  }
+  const map=new T.DataTexture(tex,N,N);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.anisotropy=4;
+  map.generateMipmaps=true;map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
+  return map;
+}
+
+function cloth(software,head,badge){
+  const c=document.createElement('canvas'),s=head?(software?13:24):(software?7:16),h=head?22:64;
   c.width=72*s;c.height=h*s;
-  const g=c.getContext('2d');
+  const g=c.getContext('2d'),dice=seeded(head?379:811);
   g.scale(s,s);g.translate(36,h);g.scale(1,-1);
   function rect(color,x,y,w,height){g.fillStyle=color;g.fillRect(x,y,w,height)}
   function gradient(y,H,stops){
     const fill=g.createLinearGradient(0,y,0,y+H);
     stops.forEach(([a,col])=>fill.addColorStop(a,col));return fill;
   }
-  rect('#100d11',-36,0,72,h);
+  rect('#110f12',-36,0,72,h);
   if(!head){
     // Cone shadows under the dark basket weave.
     for(const x of [-16,16])for(const y of [16,48]){
       const cone=g.createRadialGradient(x,y,.46,x,y,15.8);
-      for(const [a,col] of [[0,'#100e11'],[.32,'#0a090c'],[.72,'#0b0a0c'],[.79,'#09080b'],[.88,'#151116'],[1,'#100d11']])cone.addColorStop(a,col);
+      for(const [a,col] of [[0,'#18131a'],[.22,'#100f11'],[.30,'#060508'],[.35,'#0e0b0c'],[.73,'#070608'],[.8,'#130f11'],[.87,'#070607'],[.93,'#1b1716'],[1,'#110f12']])cone.addColorStop(a,col);
       rect(cone,x-16,y-16,32,32);
     }
     // The fallback samples a single mip. Use random fibres there to
     // avoid a moving interference pattern on the distant grilles.
-    const step=.28;
+    const step=.235;
     if(software){
-      let state=1431;
-      const sample=()=>(state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
       rect('#af978511',-36,0,72,h);
-      for(let i=0;i<18000;i++)rect('#ead6ac0d',sample()*72-36,sample()*h,.19,.32);
+      for(let i=0;i<18000;i++)rect('#ead6ac0d',dice()*72-36,dice()*h,.19,.32);
     }else{
-      for(let i=0;i<72/step;i++)rect(i%4?'#66585125':'#9484742c',i*step-36,0,.082,h);
+      for(let i=0;i<72/step;i++){
+        rect(i%4?'#68575038':'#94847432',i*step-36,0,.076,h);
+        rect('#08060970',i*step-35.906,0,.057,h);
+      }
       for(let i=0;i<h/step;i++){
         const y=i*step;
-        rect(i%3?'#92897b20':'#61514f38',-36,y,72,.084);
-        for(let j=i%2;j<72/step;j+=2)rect('#ead6ac1b',j*step-36,y-.045,.083,.176);
+        rect(i%3?'#92897b20':'#61514f4e',-36,y,72,.074);
+        for(let j=i%2;j<72/step;j+=2)rect(dice()<.18?'#f1e4ce40':'#b0a69925',j*step-36,y-.036,.088,.153);
       }
     }
-    rect(gradient(0,h,[[0,'#0009'],[.05,'#0002'],[.94,'#0000'],[1,'#000c']]),-36,0,72,h);
+    // Slack threads and worn nap. Bias them towards the outer edges.
+    for(let i=0;i<75;i++){
+      const x=(dice()<.5?-1:1)*(11+24*Math.sqrt(dice())),y=dice()*h;
+      for(let k=0;k<8;k++)rect(dice()<.26?'#e7d0ac3b':'#0000004b',x+.6*dice(),y+.8*dice(),.035+dice()*.12,.04+dice()*.19);
+    }
+    rect('#ad915c',26.55,2,7.3,1.96);
+    rect('#181112',26.82,2.25,6.76,1.46);
+    g.save();g.translate(30.2,2.58);g.scale(.03,-.03);g.fillStyle='#ffe2a8';
+    g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('4 × 12',0,0);g.restore();
   }else{
-    rect(gradient(0,h,[[0,'#060507'],[.50,'#131014'],[.93,'#191719'],[1,'#070608']]),-36,0,72,h);
-    rect(gradient(0,7,[[0,'#704520'],[.09,'#c89344'],[.58,'#ecd18a'],[.94,'#cc934d'],[1,'#8e5f31']]),-36,0,72,7);
-    for(let y=.1;y<7;y+=.125)rect('#ffefb91b',-36,y,72,.055);
+    rect(gradient(0,h,[[0,'#060507'],[.50,'#161318'],[.93,'#211d1e'],[1,'#070608']]),-36,0,72,h);
+    for(let i=0;i<35000;i++)rect(dice()<.5?'#e2b59b20':'#00000076',dice()*72-36,7+dice()*15,.04+dice()*.15,.06);
+    rect(gradient(0,7,[[0,'#82501d'],[.08,'#d7a254'],[.34,'#c8994c'],[.68,'#f1d592'],[.88,'#d19d54'],[.97,'#8e5f31'],[1,'#4c2912']]),-36,0,72,7);
+    const flash=g.createLinearGradient(-34,4,36,0);
+    for(const [a,c] of [[0,'#8a360557'],[.19,'#fff7c861'],[.28,'#ffdea12b'],[.72,'#67220f4a'],[.92,'#ffead360'],[1,'#290f0144']])flash.addColorStop(a,c);
+    rect(flash,-36,0,72,7);
+    for(let i=0;i<2300;i++)rect(dice()<.4?'#fff5b930':'#3219081b',dice()*72-36,dice()*7,.1+6*dice(),.012+dice()*.026);
+    for(let i=0;i<135;i++)rect(dice()<.5?'#fff0aac4':'#57320a81',dice()*72-36,dice()*7,.035+dice()*.14,.06);
     const ink='#40230f';
-    function label(x,y,text){
-      g.save();g.translate(x,y);g.scale(.02,-.02);g.fillStyle=ink;
+    function label(x,y,text,scale=.02){
+      g.save();g.translate(x,y);g.scale(scale,-scale);g.fillStyle=ink;
       g.font='bold 34px sans-serif';g.textAlign='center';g.fillText(text,0,0);g.restore();
     }
     knobs.forEach((x,i)=>{
       g.save();g.translate(x,3.55);
+      const shade=g.createRadialGradient(.21,-.61,1.06,.21,-.61,2.44);
+      shade.addColorStop(0,'#29170cce');shade.addColorStop(1,'#35211200');rect(shade,-2.5,-3.3,5.4,6);
       for(let k=-5;k<=5;k++){
-        g.save();g.rotate(k*.452);rect(ink,-.052,1.84,.104,.38);g.restore();
+        const a=k*.452;
+        g.save();g.rotate(a);rect(ink,-.046,1.76,.092,.29);g.restore();
+        label(-2.39*Math.sin(a),2.39*Math.cos(a)-.17,5-k,.014);
       }
-      const shade=g.createRadialGradient(.1,-.38,.8,.1,-.38,2.1);
-      shade.addColorStop(0,'#29170cce');shade.addColorStop(1,'#35211200');rect(shade,-2.8,-2.8,5.6,5.6);
       g.restore();
       label(x,.74,['PRESENCE','BASS','MIDDLE','TREBLE','VOLUME I','VOLUME II','MASTER'][i]);
     });
-    label(26.65,.74,'INPUTS');label(-31,.74,'POWER');label(-26.5,.74,'STANDBY');
+    label(26.65,.74,'INPUTS');label(24.4,5.36,'II');label(29,5.36,'I');label(-31,.74,'POWER');label(-26.5,.74,'STANDBY');
     const lamp=g.createRadialGradient(-21.75,3.5,.3,-21.75,3.5,3);
     lamp.addColorStop(0,'#ff4400cc');lamp.addColorStop(1,'#ff330000');
     rect(lamp,-25,0,6,7);
   }
+  rect(gradient(0,h,[[0,'#0009'],[.032,'#0000'],[.91,'#0000'],[1,'#000d']]),-36,0,72,h);
+  const sideShade=g.createLinearGradient(-36,0,36,0);
+  for(const [p,c] of [[0,'#000b'],[.035,'#0000'],[.95,'#0000'],[1,'#000c']])sideShade.addColorStop(p,c);
+  rect(sideShade,-36,0,72,h);
+  // Contact shadow of the raised cream script. Its silhouette follows the
+  // same mesh, including the small spaces between the letters.
+  const p=badge.attributes.position,offset=h*.5+(head?3.36:0);
+  g.beginPath();
+  for(let j=0;j<badge.index.count;j+=3){
+    for(let i=0;i<3;i++){
+      const k=badge.index.getX(j+i),x=p.getX(k)+.19,y=offset+p.getY(k)-.46;
+      if(i)g.lineTo(x,y);else g.moveTo(x,y);
+    }
+    g.closePath();
+  }
+  g.fillStyle='#070206cc';g.shadowBlur=.19*s;g.shadowColor='#030102';g.fill();
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;return new T.MeshBasicMaterial({map});
 }
 
 export function makeStack(software=false){
   const group=new T.Group();group.name='Full stack · valve head and two 4×12 cabinets';
-  const xyz=[],rgb=[],idx=[];
+  const xyz=[],rgb=[],idx=[],dice=seeded(254);
   // All metal and leather pieces are lit in the same local space and merged.
   function put(g,tint,x,y,z,chrome=false){
     const p=g.attributes.position,n=g.attributes.normal,base=xyz.length/3,c=new T.Color(tint);
@@ -78,7 +160,7 @@ export function makeStack(software=false){
       const a=n.getX(i),b=n.getY(i),d=n.getZ(i);
       const key=Math.max(0,-.52*a+.82*b+.24*d);
       const rim=Math.max(0,.71*a+.45*b-.52*d);
-      const power=chrome ? .19+.7*key+1.24*Math.pow(Math.max(0,b*.66+d*.75),8)+.33*Math.sin(13*b+4*a+2*d)**2:.58+1.2*key+.85*Math.max(0,-a*d);
+      const power=chrome ? .17+.52*key+1.6*Math.pow(Math.max(0,b*.66+d*.75),10)+.42*Math.sin(13*b+4*a+2*d)**2:.54+1.2*key+.85*Math.max(0,-a*d);
       xyz.push(x+p.getX(i),y+p.getY(i),z+p.getZ(i));
       rgb.push(c.r*(power+.79*rim),c.g*(power+.24*rim),c.b*(power+.19*rim));
     }
@@ -89,31 +171,87 @@ export function makeStack(software=false){
   const disc=(x,y,z,r,depth,color,metal=false,N=12)=>{
     put(new T.CylinderGeometry(r,r,depth,N).rotateX(Math.PI/2),color,x,y,z,metal);
   };
+  function screw(x,y,z,side=0,r=.22){
+    const yaw=side*Math.PI/2;
+    put(new T.CylinderGeometry(r*.78,r,.124,8).rotateX(Math.PI/2).rotateY(yaw),0xc7ab83,x,y,z,true);
+    put(new T.BoxGeometry(r*1.25,r*.29,.029).rotateZ(dice()*Math.PI).rotateY(yaw),black,
+      x+side*.071,y,z+(side===0 ? .071 : 0));
+  }
+  const leather={xyz:[],rgb:[],idx:[],uv:[]};
   // Project a sparse cube onto a rounded box. Only the front half of
   // the upper baffle tips back, starting between the two speaker rows.
   function casing(cy,head,tilt){
     const ext=head?[37.6,13.25,13.45]:[38,34.4,17.42],radius=1.44;
-    const g=new T.BoxGeometry(2,2,2,5,6,5),p=g.attributes.position,n=g.attributes.normal;
-    const q=new T.Vector3(),v=new T.Vector3();
+    const g=new T.BoxGeometry(2,2,2,7,8,7),p=g.attributes.position,n=g.attributes.normal;
+    const q=new T.Vector3(),v=new T.Vector3(),guard=[],pins=[],gn=[],gi=[];
+    const base=leather.xyz.length/3,depth=head?-2.45:-.45;
     for(let i=0;i<p.count;i++){
       v.fromBufferAttribute(p,i);
+      const face=Math.abs(n.getX(i))?0:Math.abs(n.getY(i))?1:2;
       for(let j=0;j<3;j++){
-        const a=v.getComponent(j),k=Math.round((1-Math.abs(a))*(j===1?3:2.5));
-        v.setComponent(j,Math.sign(a)*(ext[j]-[0,.43,1.51,ext[j]][k]));
+        const a=v.getComponent(j),k=Math.round((1-Math.abs(a))*(j===1?4:3.5));
+        v.setComponent(j,Math.sign(a)*(ext[j]-[0,.43,1.51,4.55,ext[j]][k]));
       }
       q.set(...ext).addScalar(-radius);
       const foot=v.clone().clamp(q.clone().negate(),q);
       v.sub(foot).normalize();n.setXYZ(i,v.x,v.y,v.z);
+      const a=v.x,b=v.y,d=v.z;
       v.multiplyScalar(radius).add(foot);
+      const corner=Math.abs(v.x)>ext[0]-4.6&&Math.abs(v.y)>ext[1]-4.6&&Math.abs(v.z)>ext[2]-4.6;
+      pins.push(corner);
+      guard.push(v.x+a*.128,v.y+b*.128,v.z+d*.128-(v.z>0?tilt*Math.max(0,v.y):0));
+      gn.push(a,b,d);
       // Recess the baffle so even a long lens with a near clip at the
       // strings keeps depth precision between the wood and grille cloth.
       if(v.z>ext[2]-.01)v.z-=1.5;
       if(v.z>0)v.z-=tilt*Math.max(0,v.y);
-      p.setXYZ(i,v.x,v.y,v.z);
+      leather.xyz.push(v.x,cy+v.y,v.z+depth);
+      leather.uv.push((face===0?v.z:v.x)/18,(face===1?v.z:cy+v.y)/18);
+      const top=Math.max(0,b),key=Math.max(0,-a*.7+b*.86+d*.32);
+      const hot=Math.pow(Math.max(0,-a*.71+b*.53+d*.44),5);
+      const rim=Math.max(0,a*.6-d*.8),wear=(.65+.35*dice())*(.73+.27*(v.y/ext[1]));
+      const shade=.011+.018*key+.018*top+.055*hot*wear;
+      leather.rgb.push(shade+.025*rim,shade*.76+.008*rim,shade*.84+.013*rim);
     }
-    put(g,0x1e1a1e,0,cy,head?-2.45:-.45);
+    for(let i=0;i<g.index.count;i+=3){
+      const a=g.index.getX(i),b=g.index.getX(i+1),c=g.index.getX(i+2);
+      leather.idx.push(a+base,b+base,c+base);
+      if(pins[a]&&pins[b]&&pins[c]&&Math.sign(p.getX(a))===Math.sign(p.getX(b))&&
+        Math.sign(p.getX(a))===Math.sign(p.getX(c))&&Math.sign(p.getZ(a))===Math.sign(p.getZ(b))&&
+        Math.sign(p.getZ(a))===Math.sign(p.getZ(c)))gi.push(a,b,c);
+    }
+    // Thin cast corner shells follow the same slant as the upper cabinet.
+    const caps=new T.BufferGeometry();
+    caps.setAttribute('position',new T.Float32BufferAttribute(guard,3));
+    caps.setAttribute('normal',new T.Float32BufferAttribute(gn,3));caps.setIndex(gi);
+    put(caps,0x514943,0,cy,depth,true);
+    for(const side of [-1,1])for(const end of [-1,1]){
+      const y=cy+end*(ext[1]-3.2),z=depth+ext[2]-tilt*Math.max(0,y-cy);
+      screw(side*(ext[0]-1.01),y,z+.09,0,.285);
+      screw(side*(ext[0]-3.37),cy+end*(ext[1]-1.0),z+.087-(end>0?tilt*2.2:0),0,.285);
+      screw(side*(ext[0]+.16),y,z-3.13,side,.28);
+      screw(side*(ext[0]+.16),y,depth-ext[2]+3.15,side);
+      // Short clusters of chips along the contact edges of the guards.
+      for(let j=0;j<7;j++){
+        const x=side*(ext[0]-1.65-dice()*2.5),dy=end*(ext[1]-.89-.6*dice());
+        const worn=dice()<.6?0xb99974:0x301f18;
+        const a=Math.sin(j*1.52)*.64;
+        put(new T.PlaneGeometry(.09+dice()*.53,.055+dice()*.064).rotateZ(a),
+          worn,x,cy+dy,depth+ext[2]+.16-tilt*Math.max(0,dy));
+      }
+      // Scuffed leading edges by the carry grips. The scratches follow
+      // the cabinet side and stay fixed when the viewer walks around it.
+      for(let j=0;j<12;j++){
+        const yLocal=end*(2.5+dice()*(ext[1]-3.4));
+        const zLocal=depth+ext[2]-1.58-dice()**3*3.1-tilt*Math.max(0,yLocal);
+        const a=side*(1.3+.3*dice());
+        put(new T.PlaneGeometry(.24+dice()*1.25,.04+dice()*.088).rotateZ(a).rotateY(side*Math.PI/2),
+          dice()<.67?0x816952:0x42343a,side*(ext[0]+.052),cy+yLocal,zLocal);
+      }
+    }
   }
-  const grill=cloth(software,false),headPanel=cloth(software,true);
+  const badge=insignia();
+  const grill=cloth(software,false,badge),headPanel=cloth(software,true,badge);
   function face(cy,z,head,tilt){
     const h=head?22:64,W=head?71:71.4;
     const g=new T.PlaneGeometry(W,h,1,2),p=g.attributes.position;
@@ -129,28 +267,34 @@ export function makeStack(software=false){
           cream,side*W/2,cy+sign*h/4,z+.17-a*h/4,true);
       }
     }
-    const badge=script(T).scale(9.45,9.45,1);
-    put(badge,0xfff3da,0,cy+(head?3.36:0),z+.34);
+    const letters=badge.clone(),v=letters.attributes.position;
+    for(let i=0;i<v.count;i++)v.setZ(i,v.getZ(i)-tilt*Math.max(0,v.getY(i)));
+    const lift=cy+(head?3.36:0);
+    put(letters,0x825c40,.032,lift-.11,z+.19);
+    put(letters,0xffefd7,0,lift,z+.34);
   }
   for(const [cy,tilt] of [[35.9,0],[106.2,.173]]){
     casing(cy,false,tilt);face(cy,17.13,false,tilt);
     for(const side of [-1,1]){
       for(const z of [-13,12]){
         box(side*31.4,cy-35.15,z,5.6,1.5,5.6,black);
-        for(const y of [-32.5,32.5]){
-          const inset=z>0?tilt*Math.max(0,y):0;
-          box(side*37.97,cy+y,z-inset,.28,2.8,3.6,0x574d47,true);
-        }
       }
-      box(side*38,cy+1,-2,.42,14.4,16,0x100e11);
-      box(side*38.29,cy+1,-2,.33,1.9,13,0x706463,true);
-      box(side*38.43,cy+1,-2,.33,1.23,11,0x191618);
+      box(side*38,cy+1,-2,.42,14.4,16,0x43383b,true);
+      box(side*38.21,cy+1,-2,.13,13.3,14.9,0x191315);
+      box(side*38.31,cy+1,-2,.14,10.8,12.5,0x050407);
+      put(new T.CylinderGeometry(1.05,1.05,13.7,10).rotateX(Math.PI/2),0x433e3b,side*38.26,cy+1,-2,true);
+      for(const s of [-1,1])for(const k of [-1,1])screw(side*38.32,cy+1+5.9*s,-2+k*6.62,side,.29);
     }
-    box(30.1,cy-29,17.31,7.3,1.95,.27,0x786040,true);
-    box(30.1,cy-29,17.48,6.6,1.42,.12,0x0d0a0e);
-    box(30.1,cy-29,17.56,4.7,.32,.12,0xd3c2a1);
+    for(const x of [26.93,32.96])screw(x,cy-29,17.19,0,.12);
   }
   casing(155.25,true,0);face(155.45,11.33,true,0);
+  const skin=new T.BufferGeometry();
+  for(const [name,data,size] of [['position',leather.xyz,3],['color',leather.rgb,3],['uv',leather.uv,2]]){
+    skin.setAttribute(name,new T.Float32BufferAttribute(data,size));
+  }
+  skin.setIndex(leather.idx);
+  const cover=new T.Mesh(skin,new T.MeshBasicMaterial({map:vinyl(),vertexColors:true}));
+  cover.name='Black pebbled vinyl';group.add(cover);
   for(const side of [-1,1]){
     box(side*30,141.3,-2.4,5.8,1.4,20,black);
     box(side*12.3,168.8,-2.5,4.2,.65,3.9,silver,true);
@@ -164,13 +308,26 @@ export function makeStack(software=false){
   for(let i=0;i<4;i++)box(0,155+i*2,-16,48,.85,.39,0x09090d);
   box(0,151.53,11.57,71,.34,.41,gold,true);
   knobs.forEach((x,i)=>{
-    disc(x,148,11.64,1.63,.57,black);
-    disc(x,148,12.59,1.4,1.38,0x282325);
-    disc(x,148,13.36,1.26,.21,0xffda8b,true);
-    disc(x,148,13.49,1.08,.1,0xd59f54);
-    const a=[.74,-.47,.05,.97,-1.02,.58,-.4][i];
-    put(new T.BoxGeometry(.16,.88,.12).rotateZ(-a),black,x+.77*Math.sin(a),148+.77*Math.cos(a),13.58);
+    const a=angles[i];
+    disc(x,148,11.64,1.63,.57,black,false,16);
+    const barrel=new T.CylinderGeometry(1.43,1.53,1.38,software?24:48,1,true).rotateX(Math.PI/2);
+    const p=barrel.attributes.position;
+    for(let j=0;j<p.count;j++)if(j%2)p.setXYZ(j,.92*p.getX(j),.92*p.getY(j),p.getZ(j));
+    barrel.computeVertexNormals();
+    put(barrel,0x312c29,x,148,12.59,true);
+    disc(x,148,13.36,1.29,.21,0xffda8b,true,20);
+    // Radial brushed finish on the turned metal cap.
+    const base=xyz.length/3;
+    xyz.push(x,148,13.54);rgb.push(.64,.36,.13);
+    for(let j=0;j<28;j++){
+      const angle=Math.PI*j/14,shine=.36+.83*Math.cos(angle-.45+.13*i)**6+.12*dice();
+      xyz.push(x+1.145*Math.cos(angle),148+1.145*Math.sin(angle),13.53);
+      rgb.push(shine,shine*.57,shine*.195);
+      idx.push(base,base+j+1,base+1+(j+1)%28);
+    }
+    put(new T.BoxGeometry(.16,.88,.085).rotateZ(-a),black,x+.77*Math.sin(a),148+.77*Math.cos(a),13.58);
   });
+  for(const x of [-34.02,33.96])screw(x,148,11.41,0,.37);
   const [x,y,z]=socket;
   for(const X of [x-4.6,x]){
     disc(X,y,z-.32,.91,.2,black);
@@ -180,12 +337,16 @@ export function makeStack(software=false){
   }
   for(const x of [-31,-26.5]){
     box(x,148,11.78,2.85,3.92,.86,black);
-    put(new T.BoxGeometry(1.95,3,.69).rotateX(.24),x===-31?0xcb210f:0x3c2e28,x,148,12.27);
+    const red=x===-31;
+    put(new T.BoxGeometry(1.95,3,.69).rotateX(.24),red?0xe0230a:0x3c2e28,x,148,12.27);
+    box(x,149.22,12.94,1.78,.094,.1,red?0xffba70:0x957e68);
+    for(let i=0;i<3;i++)box(x,147.2+i*.32,12.45+i*.08,1.68,.092,.08,red?0xff531e:0x574b47);
   }
   disc(-21.75,148,11.58,1.06,.53,black);
   disc(-21.75,148,11.96,.89,.26,silver,true);
-  disc(-21.75,148,12.18,.74,.28,0xff2a08);
-  disc(-21.9,148.22,12.36,.41,.09,0xffcf6a,false,10);
+  put(new T.SphereGeometry(.73,16,6).scale(1,1,.62),0xff390c,-21.75,148,12.05);
+  disc(-21.81,148.095,12.48,.42,.09,0xffbc41,false,14);
+  disc(-21.99,148.24,12.54,.21,.08,0xfff0a3,false,10);
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
   g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
